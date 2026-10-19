@@ -52,6 +52,17 @@ describe('CollapsibleComponent.ensureStableIds', () => {
         expect(items[0]._id).not.toBe(items[1]._id);
     });
 
+    it('never assigns an id that is already saved on another item', () => {
+        const items = [
+            ...Array.from({ length: 30 }, (_, i) => ({ _id: `row${i + 1}` })),
+            ...Array.from({ length: 30 }, () => ({})),
+        ];
+        component.ensureStableIds(items);
+
+        const ids = items.map(item => item._id);
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+
     it('does not overwrite an existing _id', () => {
         const items = [{ name: 'A', _id: 'keep-me' }];
         component.ensureStableIds(items);

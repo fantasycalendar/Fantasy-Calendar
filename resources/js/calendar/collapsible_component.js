@@ -1,5 +1,13 @@
 import _ from "lodash";
 
+// Ids are saved with static_data, so they must not collide with ones from an
+// earlier session (a per-page counter like _.uniqueId would). Random rather
+// than crypto.randomUUID(), which only exists in secure contexts.
+export function newStableId() {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    return "row-" + Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export default class CollapsibleComponent {
     initialized = false;
 
@@ -86,7 +94,7 @@ export default class CollapsibleComponent {
 
         for (let item of value) {
             if (item !== null && typeof item === 'object' && item._id === undefined) {
-                item._id = _.uniqueId('row');
+                item._id = newStableId();
             }
         }
     }

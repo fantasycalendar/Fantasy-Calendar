@@ -1,4 +1,4 @@
-import CollapsibleComponent from "./collapsible_component.js";
+import CollapsibleComponent, { newStableId } from "./collapsible_component.js";
 import { preset_data } from "./calendar_variables.js";
 import _ from "lodash";
 import { fahrenheit_to_celcius, fract, lerp, precisionRound } from "./calendar_functions.js";
@@ -51,6 +51,7 @@ class LocationsCollapsible extends CollapsibleComponent {
 
     addLocation() {
         this.locations.push({
+            "_id": newStableId(),
             "name": this.newLocation || "New location",
             "seasons": this.seasons.map(season => {
                 return {
@@ -126,6 +127,7 @@ class LocationsCollapsible extends CollapsibleComponent {
         let currentLocation = this.findLocation(this.current_location);
 
         let locationCopy = _.cloneDeep(currentLocation);
+        locationCopy._id = newStableId();
 
         let new_name = this.newLocation
             ? this.newLocation
