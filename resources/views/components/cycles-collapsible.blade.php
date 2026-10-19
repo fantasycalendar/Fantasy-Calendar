@@ -60,8 +60,8 @@
                 </div>
 
                 <div class='w-full max-h-[350px] overflow-y-scroll mt-2 p-2.5 border rounded'>
-                    <template x-for="name in cycle.names">
-                        <input type='text' class='form-control rounded-none first-of-type:rounded-t last-of-type:rounded-b mb-0.5' x-model.debounce.1000='name'/>
+                    <template x-for="(name, name_index) in cycle.names">
+                        <input type='text' class='form-control rounded-none first-of-type:rounded-t last-of-type:rounded-b mb-0.5' x-model.debounce.1000='cycle.names[name_index]'/>
                     </template>
                 </div>
             </div>
