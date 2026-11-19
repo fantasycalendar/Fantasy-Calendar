@@ -901,18 +901,19 @@ export class Climate {
 
                 let low_first = this.low_solstice_epochs[0];
                 let high_first = this.high_solstice_epochs[0];
-                // The first solstice in range determines the direction to seed:
-                // a low (shortest day) means we head toward longer days -> seek rising.
+                // Before the first solstice in range, days shorten towards a low
+                // solstice (seek the falling equinox) and lengthen towards a
+                // high one (seek the rising equinox).
                 let low_comes_first =
                     high_first === undefined ||
                     (low_first !== undefined && low_first < high_first);
 
                 if (low_comes_first) {
-                    falling_equinox = false;
-                    rising_equinox = time.sunset - time.sunrise < this.middle_day_time;
-                } else {
                     falling_equinox = time.sunset - time.sunrise > this.middle_day_time;
                     rising_equinox = false;
+                } else {
+                    falling_equinox = false;
+                    rising_equinox = time.sunset - time.sunrise < this.middle_day_time;
                 }
 
             } else {

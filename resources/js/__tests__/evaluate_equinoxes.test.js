@@ -84,33 +84,50 @@ function makeClimate(dayLengths, { low = [], high = [] } = {}) {
 }
 
 describe('Climate.evaluate_equinoxes seed direction (I15)', () => {
-    it('only-low: detects a RISING equinox crossing the mean before the low solstice', () => {
-        // Day lengths rise through the mean (12) at epoch 2, low solstice at epoch 4.
-        //   epoch 0: 10  (< 12)
-        //   epoch 1: 11  (< 12)
-        //   epoch 2: 13  (>= 12)  <- upward mean crossing -> rising equinox
-        //   epoch 3: 14
-        //   epoch 4: 10  low_solstice
-        const climate = makeClimate([10, 11, 13, 14, 10], { low: [4], high: [] });
+    // The direction to look in before the first solstice in range: days fall
+    // towards a low solstice and rise towards a high one.
 
-        climate.evaluate_equinoxes();
-
-        // CORRECT behaviour: first solstice is a low -> seek rising -> epoch 2 marked.
-        expect(climate.epoch_data[2].season.rising_equinox).toBe(true);
-    });
-
-    it('only-high: detects a FALLING equinox crossing the mean before the high solstice', () => {
-        // Day lengths fall through the mean (12) at epoch 2, high solstice at epoch 4.
+    it('only-low: detects a FALLING equinox as days shorten towards the low solstice', () => {
         //   epoch 0: 14
         //   epoch 1: 13
         //   epoch 2: 11  (<= 12)  <- downward mean crossing -> falling equinox
         //   epoch 3: 10
-        //   epoch 4: 14  high_solstice
-        const climate = makeClimate([14, 13, 11, 10, 14], { low: [], high: [4] });
+        //   epoch 4:  9  low_solstice
+        const climate = makeClimate([14, 13, 11, 10, 9], { low: [4], high: [] });
 
         climate.evaluate_equinoxes();
 
         expect(climate.epoch_data[2].season.falling_equinox).toBe(true);
+        expect(climate.epoch_data[2].season.rising_equinox).toBeFalsy();
+    });
+
+    it('only-high: detects a RISING equinox as days lengthen towards the high solstice', () => {
+        //   epoch 0: 10
+        //   epoch 1: 11
+        //   epoch 2: 13  (>= 12)  <- upward mean crossing -> rising equinox
+        //   epoch 3: 14
+        //   epoch 4: 15  high_solstice
+        const climate = makeClimate([10, 11, 13, 14, 15], { low: [], high: [4] });
+
+        climate.evaluate_equinoxes();
+
+        expect(climate.epoch_data[2].season.rising_equinox).toBe(true);
+        expect(climate.epoch_data[2].season.falling_equinox).toBeFalsy();
+    });
+
+    it('a calendar year: rising before the high solstice, falling after it', () => {
+        // Starts in winter after the previous low solstice (out of range), like
+        // 1 January: high solstice first, then the low one.
+        //   10 11 [13] 14 15* 14 13 [11] 10 9* 10
+        const climate = makeClimate([10, 11, 13, 14, 15, 14, 13, 11, 10, 9, 10], { low: [9], high: [4] });
+
+        climate.evaluate_equinoxes();
+
+        const flagged = (name) => Object.keys(climate.epoch_data)
+            .filter((epoch) => climate.epoch_data[epoch].season[name])
+            .map(Number);
+        expect(flagged('rising_equinox')).toEqual([2]);
+        expect(flagged('falling_equinox')).toEqual([7]);
     });
 
     it('both-non-empty, low first: seeds rising and detects the upward crossing', () => {
