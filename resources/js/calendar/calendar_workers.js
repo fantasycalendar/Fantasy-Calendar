@@ -1339,9 +1339,11 @@ export var event_evaluator = {
 
             let search_distance = this.current_event.data.search_distance ? this.current_event.data.search_distance : 0;
 
+            // The extra day matches master: limited-repeat events land on days
+            // that depend on where this scan starts.
             let begin_epoch = this.current_event.lookback
-                ? event_evaluator.start_epoch - this.current_event.lookback
-                : event_evaluator.start_epoch - search_distance;
+                ? event_evaluator.start_epoch - this.current_event.lookback - 1
+                : event_evaluator.start_epoch - search_distance - 1;
             let last_epoch = this.current_event.lookahead
                 ? event_evaluator.end_epoch + this.current_event.lookahead
                 : event_evaluator.end_epoch + search_distance;
