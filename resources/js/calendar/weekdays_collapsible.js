@@ -21,7 +21,7 @@ class WeekdaysCollapsible extends CollapsibleComponent {
     };
 
     changeHandlers = {
-        'weekdays': this.weekdaysChanged.bind(this)
+        'weekdays': this.weekdaysChanged
     };
 
     outboundProperties = {
