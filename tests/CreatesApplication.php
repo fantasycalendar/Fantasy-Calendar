@@ -22,6 +22,12 @@ trait CreatesApplication
         // the dev database.
         $app['config']->set('database.default', 'testing');
 
+        // Tests drop and recreate this database; never let that be the dev one.
+        \App\Support\DevDatabaseGuard::assertNotDevDatabase(
+            'testing',
+            $app['config']->get('database.connections.testing.database')
+        );
+
         return $app;
     }
 }
