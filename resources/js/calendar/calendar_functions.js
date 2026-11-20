@@ -78,60 +78,6 @@ export function pick_from_table(chance, array, grow) {
 
 }
 
-export function matcher(params, data) {
-
-    // If there are no search terms, return all of the data
-    if (params.term.trim() === '') {
-        return data;
-    }
-
-    var terms = params.term.toUpperCase().split(" ")
-
-    var children = [];
-
-    for (var child_index in data.children) {
-
-        var child = data.children[child_index];
-
-        var include = true;
-
-        term_loop:
-        for (var term_id in terms) {
-
-            var term = terms[term_id];
-
-            var text = child.text.toUpperCase();
-
-            if (text.indexOf(term) == -1 && data.text.indexOf(term) == -1) {
-                include = false;
-                break term_loop;
-            }
-
-        }
-
-        if (include) {
-
-            children.push(child)
-
-        }
-
-    }
-
-
-    if (children.length > 0) {
-
-        var modifiedData = { ...data };
-
-        modifiedData.children = children;
-
-        return modifiedData;
-
-    }
-
-    // Return `null` if the term should not be displayed
-    return null;
-}
-
 export function truncate_weekdays(weekday_array) {
 
     var new_array = [];
@@ -935,8 +881,6 @@ export function get_days_in_timespan(static_data, year, timespan_index, self_obj
         }
     }
 
-    var day = i;
-
     if (no_leaps) {
         return days;
     }
@@ -973,7 +917,6 @@ export function get_days_in_timespan(static_data, year, timespan_index, self_obj
                     if (leaping) {
 
                         days.splice(leap_day.day + offset, 0, { normal_day: false, text: `${leap_day.name}`, not_numbered: leap_day.not_numbered });
-                        day++;
                         offset++;
 
                     }
@@ -991,7 +934,6 @@ export function get_days_in_timespan(static_data, year, timespan_index, self_obj
                     if (leaping) {
 
                         days.push({ normal_day: true });
-                        day++;
 
                     }
                 }

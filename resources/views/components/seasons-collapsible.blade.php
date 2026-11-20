@@ -44,7 +44,7 @@
 </div>
 
 <div class="flex my-2" x-show="settings.periodic_seasons">
-    <button class="w-full btn btn-secondary" @click="reordering = true; expandedSeasons = []; deleting = -1;" x-show="!reordering">
+    <button class="w-full btn btn-secondary" @click="reordering = true; deleting = -1;" x-show="!reordering">
         <i class="fa fa-arrows-alt-v"></i> Change order
     </button>
     <button class="w-full btn btn-secondary" @click="reordering = false" x-show="reordering">

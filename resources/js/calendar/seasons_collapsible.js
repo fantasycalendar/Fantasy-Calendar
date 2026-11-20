@@ -303,7 +303,6 @@ class SeasonsCollapsible extends CollapsibleComponent {
     show_location_season_warning = false;
     presetSeasons = [];
 
-    expandedSeasons = [];
 
     inboundProperties = {
         "seasons": "static_data.seasons.data",
@@ -356,18 +355,6 @@ class SeasonsCollapsible extends CollapsibleComponent {
     handleSeasonsChanged() {
         this.evaluateSeasonLengthText();
         this.sortSeasons();
-    }
-
-    isCollapsed(index) {
-        return !this.expandedSeasons.includes(index);
-    }
-
-    toggleCollapsed(index) {
-        if (this.expandedSeasons.includes(index)) {
-            this.expandedSeasons.splice(this.expandedSeasons.indexOf(index), 1);
-        } else {
-            this.expandedSeasons.push(index)
-        }
     }
 
     generateSeasonColors(seasonIndex) {
@@ -688,26 +675,11 @@ class SeasonsCollapsible extends CollapsibleComponent {
         if (this.settings.periodic_seasons) return;
         if (this.seasons.length <= 1) return;
 
-        let oldExpandedSeasons = _.clone(this.expandedSeasons)
-            .filter(value => value < this.seasons.length)
-            .reduce((acc, index) => ({
-                ...acc,
-                [this.seasons[index].name + this.seasons[index].timespan + this.seasons[index].day]: index
-            }), {});
-
         this.seasons.sort((a, b) => {
             return (a.timespan === b.timespan)
                 ? a.day - b.day
                 : a.timespan - b.timespan;
         });
-
-        this.expandedSeasons = this.seasons.reduce((acc, value, index) => {
-            if (oldExpandedSeasons[this.seasons[index].name + this.seasons[index].timespan + this.seasons[index].day] >= 0) {
-                acc.push(index);
-            }
-
-            return acc;
-        }, [])
     }
 
     ensureMutualTypeExclusivity(selectedType, season_index) {
