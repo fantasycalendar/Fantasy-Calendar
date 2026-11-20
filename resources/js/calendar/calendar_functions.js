@@ -1136,9 +1136,11 @@ export function avg_month_length(months, leap_days) {
 
     }
 
-    const average_month_length = precisionRound(length / num_months, 10);
+    if (num_months === 0) {
+        return 0;
+    }
 
-    return average_month_length ?? 0;
+    return precisionRound(length / num_months, 10);
 
 }
 
