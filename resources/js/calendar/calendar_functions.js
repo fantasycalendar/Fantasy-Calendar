@@ -8,24 +8,22 @@ function calendarStore() { return window.Alpine.store('calendar'); }
 // Re-exported for existing importers; see escape-html.js.
 export { escapeHtml, unescapeHtml } from "../escape-html.js";
 
-export class execution {
-
-    start() {
-        this.starttime = performance.now();
-    }
-
-    end(string) {
-        console.log(`${string !== undefined ? string + " " : ""}${precisionRound(performance.now() - this.starttime, 7)}ms`);
-    }
-
-}
-
+// Timing logs only under the Vite dev server, never in built assets.
 export var execution_time = {
     start: function(message) {
+        if (!import.meta.env.DEV){
+            return;
+        }
+
         console.log(message);
+
         this.starttime = performance.now();
     },
     end: function(message) {
+        if (!import.meta.env.DEV){
+            return;
+        }
+
         console.log(`${message !== undefined ? message + " " : ""}${precisionRound(performance.now() - this.starttime, 7)}ms`);
     }
 }
