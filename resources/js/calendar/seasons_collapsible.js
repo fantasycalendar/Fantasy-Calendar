@@ -282,7 +282,7 @@ class SeasonsCollapsible extends CollapsibleComponent {
     collapsible_name = "SeasonsCollapsible"
 
     deleting = -1;
-    colorSeed = 0;
+    colorSeed = null;
 
     season_name = "";
 
