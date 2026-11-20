@@ -1941,7 +1941,7 @@ export var preset_data = {
             'Fresh gale': 2,
             'Strong gale': 1,
             'Storm': 1,
-            'Violent storm': 19,
+            'Violent storm': 9,
             'Hurricane': 2
         },
 
