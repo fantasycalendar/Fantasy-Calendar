@@ -184,30 +184,28 @@ export default (calendar_structure) => ({
     },
 
     queryAutoload() {
-        return new Promise((resolve) => {
-            if (localStorage.getItem('autosave')) {
-                swal.fire({
-                        title: "Load unsaved calendar?",
-                        text: "It looks like you started a new calendar and didn't save it. Would you like to continue where you left off?",
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Continue',
-                        cancelButtonText: 'Start Over',
-                        icon: "info"
-                    })
-                    .then((result) => {
-                        if (!result.dismiss) {
-                            this.autoload(true);
-                            resolve(true)
-                        } else {
-                            localStorage.removeItem('autosave');
-                            resolve(false)
-                        }
-                    });
+        if (!localStorage.getItem('autosave')) {
+            return Promise.resolve(false);
+        }
+
+        return swal.fire({
+            title: "Load unsaved calendar?",
+            text: "It looks like you started a new calendar and didn't save it. Would you like to continue where you left off?",
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Continue',
+            cancelButtonText: 'Start Over',
+            icon: "info"
+        }).then((result) => {
+            if (!result.dismiss) {
+                this.autoload(true);
+                return true;
             }
-            resolve(false);
-        })
+
+            localStorage.removeItem('autosave');
+            return false;
+        });
     },
 
     autoload(popup) {
