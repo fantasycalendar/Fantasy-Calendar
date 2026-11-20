@@ -153,7 +153,9 @@ export default (calendar_structure) => ({
 
         bind_calendar_events();
 
-        document.addEventListener("DOMContentLoaded", () => {
+        // Once every component on the page has initialised (and is listening
+        // for the updates autoloading dispatches).
+        this.$nextTick(() => {
             if (this.should_resume(window.location.search)) {
                 this.autoload(false);
             } else {
