@@ -521,8 +521,8 @@ export default () => ({
         }
         this.conditionsHashmap[id].comparison = value;
         this.conditionsHashmap[id].type = optGroupValue;
-        this.keepFocus(event.target.dataset.id);
-        this.$dispatch('conditions-manually-changed');
+        // keepFocus also reports the change.
+        this.keepFocus(`condition-type-${id}`);
     },
 
     keepFocus(id) {

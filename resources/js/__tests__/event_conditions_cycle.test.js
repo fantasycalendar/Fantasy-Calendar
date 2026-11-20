@@ -125,3 +125,27 @@ describe('Cycle conditions', () => {
         expect(component.source).toEqual([['Cycle', '0', ['0', '0']]]);
     });
 });
+
+describe('condition type change', () => {
+    it('keeps focus on the type select it came from, and reports the change once', () => {
+        window.sanitizeHtml = (value) => value;
+        const component = makeComponent();
+        const ticks = [];
+        component.$nextTick = (callback) => ticks.push(callback);
+        component.source = [['Cycle', '0', ['0', '0']]];
+        const condition = component.condition_tree[0];
+
+        document.body.innerHTML = component.renderCondition(condition, false);
+        const select = document.querySelector(`[data-event-conditions-manager-id="condition-type-${condition.id}"]`);
+
+        component.handleConditionTypeChanged({ target: typeSelect('Cycle', '1') }, condition.id);
+        // The row re-renders: the old select element is replaced.
+        document.body.innerHTML = component.renderCondition(condition, false);
+        ticks.forEach((tick) => tick());
+
+        const replacement = document.querySelector(`[data-event-conditions-manager-id="condition-type-${condition.id}"]`);
+        expect(replacement).not.toBe(select);
+        expect(document.activeElement).toBe(replacement);
+        expect(component.$dispatch.mock.calls.filter(([name]) => name === 'conditions-manually-changed')).toHaveLength(1);
+    });
+});
