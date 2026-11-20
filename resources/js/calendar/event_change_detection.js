@@ -48,13 +48,15 @@ export function normalizeDescription(description) {
 
 /**
  * Normalize the category id so the UI's `null -> -1` coercion for uncategorized
- * events is not treated as a change.
+ * events is not treated as a change. Ids are numeric once saved, but on the
+ * create page categories don't exist yet and are referenced by slug.
  */
 export function normalizeCategoryId(categoryId) {
     if (categoryId === null || categoryId === undefined || categoryId === -1) {
         return -1;
     }
-    return Number(categoryId);
+    const numeric = Number(categoryId);
+    return Number.isNaN(numeric) ? String(categoryId) : numeric;
 }
 
 /**

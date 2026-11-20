@@ -79,6 +79,30 @@ describe('eventHasChanged()', () => {
         expect(eventHasChanged(initial, current)).toBe(false);
     });
 
+    it('treats an unchanged slug category (create page, unsaved categories) as unchanged', () => {
+        const initial = baseEvent();
+        initial.event_category_id = 'christian-holidays';
+        const current = baseEvent();
+        current.event_category_id = 'christian-holidays';
+        expect(eventHasChanged(initial, current)).toBe(false);
+    });
+
+    it('detects a change between slug categories', () => {
+        const initial = baseEvent();
+        initial.event_category_id = 'christian-holidays';
+        const current = baseEvent();
+        current.event_category_id = 'secular-holidays';
+        expect(eventHasChanged(initial, current)).toBe(true);
+    });
+
+    it('treats a numeric category id and its string form as the same', () => {
+        const initial = baseEvent();
+        initial.event_category_id = 7;
+        const current = baseEvent();
+        current.event_category_id = '7';
+        expect(eventHasChanged(initial, current)).toBe(false);
+    });
+
     it('detects a genuine description change (more than whitespace/markup noise)', () => {
         const initial = baseEvent();
         const current = baseEvent();
