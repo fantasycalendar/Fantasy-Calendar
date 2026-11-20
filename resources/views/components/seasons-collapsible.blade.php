@@ -63,6 +63,7 @@
                 <div>Type:</div>
 
                 <select class='form-control preset-season-list' @change='ensureMutualTypeExclusivity($event.target.value, index)' aria-label="Type">
+                    <option value="" disabled :selected="!season.type">Choose a type</option>
                     <option value="winter" :selected="season.type === 'winter'">Winter</option>
                     <option value="spring" :selected="season.type === 'spring'" :disabled="seasons.length < 4">Spring</option>
                     <option value="summer" :selected="season.type === 'summer'">Summer</option>
