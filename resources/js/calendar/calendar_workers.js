@@ -167,6 +167,9 @@ export const calendar_data_generator = {
     /**
      * Sanity function that resets every era's start point (their epoch) to be 100% sure it is sane data
      */
+    // Deliberately writes to the (store's) static_data: era epochs move when
+    // months or leap days change, and the page reads them between rebuilds
+    // (e.g. get_current_era).
     reset_eras: function() {
 
         for (let i = 0; i < this.static_data.eras.length; i++) {
@@ -901,7 +904,9 @@ export const calendar_data_generator = {
         this.static_data = static_data;
         this.dynamic_data = dynamic_data;
         this.owner = owner;
-        this.events = events;
+        // Own copy: evaluate_pre_post() pads search distances on it. Callers
+        // evaluate events against the returned copy, not their own.
+        this.events = clone(events);
         this.event_categories = event_categories;
 
         return new Promise((resolve, reject) => {
@@ -947,6 +952,7 @@ export const calendar_data_generator = {
                     year_day: calendar_year_day
                 },
                 epoch_data: this.epochs,
+                events: this.events,
                 processed_seasons: this.climate_generator.process_seasons,
                 processed_weather: this.climate_generator.process_weather,
                 timespans_to_build: timespans_to_build

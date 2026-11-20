@@ -38,7 +38,9 @@ export class Climate {
 
         this.settings = this.static_data.seasons.global_settings;
         this.clock = this.static_data.clock;
-        this.seasons = this.static_data.seasons.data;
+        // Own copy: generation sorts these and adds gradients and lengths,
+        // none of which belong in the (reactive, saved) calendar data.
+        this.seasons = clone(this.static_data.seasons.data);
 
         if (!this.settings.periodic_seasons) {
             this.seasons.sort((a, b) => {
@@ -140,8 +142,8 @@ export class Climate {
                 this.current_location.seasons.push(clone(location.seasons[index]));
 
                 this.current_location.seasons[i].time = {};
-                this.current_location.seasons[i].time.sunset = this.static_data.seasons.data[i].time.sunset;
-                this.current_location.seasons[i].time.sunrise = this.static_data.seasons.data[i].time.sunrise;
+                this.current_location.seasons[i].time.sunset = this.seasons[i].time.sunset;
+                this.current_location.seasons[i].time.sunrise = this.seasons[i].time.sunrise;
 
             }
 
@@ -170,8 +172,8 @@ export class Climate {
                     }
                 });
 
-                this.current_location.seasons[i].time.sunset = clone(this.static_data.seasons.data[i].time.sunset);
-                this.current_location.seasons[i].time.sunrise = clone(this.static_data.seasons.data[i].time.sunrise);
+                this.current_location.seasons[i].time.sunset = clone(this.seasons[i].time.sunset);
+                this.current_location.seasons[i].time.sunrise = clone(this.seasons[i].time.sunrise);
 
             }
 

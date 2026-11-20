@@ -665,7 +665,7 @@ export var render_data_generator = {
         let evaluated_event_data = event_evaluator.init(
             store.static_data,
             store.dynamic_data,
-            store.events,
+            this.processed_data.events,
             store.event_categories,
             this.epoch_data,
             undefined,
