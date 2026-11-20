@@ -1,4 +1,4 @@
-import { notify } from "./calendar/calendar_functions";
+import { notify } from "./calendar/page_functions";
 
 export default function () {
     return {

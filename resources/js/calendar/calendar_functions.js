@@ -1,9 +1,8 @@
 import IntervalsCollection from "../fantasycalendar/Collections/IntervalsCollection";
-// NOTE: Alpine is NOT imported at the top level because this file is also
-// loaded in web workers (via calendar_workers.js), where DOM APIs like
-// MutationObserver don't exist and importing Alpine would crash.
-// We use window.Alpine instead, which app.js sets after importing Alpine.
-function calendarStore() { return window.Alpine.store('calendar'); }
+// Pure calendar calculations. This file is also loaded in the event-testing
+// web worker, so nothing here may touch the page (window, document, Alpine,
+// swal) — those helpers live in page_functions.js. Enforced by
+// __tests__/worker_import_purity.test.js.
 
 // Re-exported for existing importers; see escape-html.js.
 export { escapeHtml, unescapeHtml } from "../escape-html.js";
@@ -118,27 +117,6 @@ function is_roman_numeral(string) {
     var regex = /^(?=[MDCLXVI])M*(C[MD]|D?C*)(X[CL]|L?X*)(I[XV]|V?I*)$/i;
 
     return regex.test(string.toUpperCase());
-}
-
-/**
- * This function crawls through a string to find a reference
- *
- * @param  {string}     data        A string that points to a location inside of the static_data object
- *                                  Formatted like: "static_data.year_data.timespans.1.interval"
- * @return {object}                 Returns a reference to the object found
- */
-export function get_calendar_data(data) {
-    const store = calendarStore();
-    data = data.split('.')
-    if (data[0] !== "") {
-        var current_calendar_data = store.static_data[data[0]];
-        for (var i = 1; i < data.length; i++) {
-            current_calendar_data = current_calendar_data[data[i]];
-        }
-    } else {
-        var current_calendar_data = store.static_data;
-    }
-    return current_calendar_data;
 }
 
 /**
@@ -685,51 +663,6 @@ export class date_manager {
     }
 
 }
-
-export function valid_preview_date(year, timespan, day) {
-
-    const store = calendarStore();
-
-    if (!store.static_data.settings.allow_view) {
-        return false;
-    }
-
-    if (store.static_data.settings.only_reveal_today) {
-
-        if (year > store.dynamic_data.year) {
-            return false;
-        }
-
-        if (year === store.dynamic_data.year) {
-            if (timespan > store.dynamic_data.timespan) {
-                return false;
-            }
-
-            if (timespan === store.dynamic_data.timespan && day > store.dynamic_data.day) {
-                return false;
-            }
-        }
-
-    } else if (store.static_data.settings.only_backwards) {
-
-        if (!store.static_data.settings.show_current_month && year > store.dynamic_data.year) {
-            return false;
-        }
-
-        if (year >= store.dynamic_data.year) {
-            if (timespan > store.dynamic_data.timespan) {
-                return false;
-            }
-            if (timespan === store.dynamic_data.timespan && day > store.dynamic_data.day) {
-                return false;
-            }
-        }
-    }
-
-    return true;
-
-}
-
 
 /**
  * This function is used to calculate the current cycle that the calendar is in on any given year.
@@ -1478,21 +1411,6 @@ export function evaluate_calendar_start(static_data, _year, _timespan, _day, deb
 
 }
 
-
-export function linked_popup() {
-    var html = [];
-    html.push("<p>As you've noticed, some options are missing. Nothing is broken! We promise. This calendar just has its date <strong>linked with another.</strong></p>");
-    html.push("<p>Things like month lengths, weekdays, leap days, hours, minutes, and eras are structural to a calendar, and changing them while two calendars are linked would be like changing the wheels on a moving car.</p>");
-    html.push("<p>To change this calendar's structure, simply unlink it from any other calendar(s).</p>");
-
-    swal.fire({
-        title: "Linked Calendar",
-        html: html.join(''),
-        icon: "info"
-    });
-}
-
-
 export function slugify(string) {
     const a = 'àáäâãåăæąçćčđďèéěėëêęğǵḧìíïîįłḿǹńňñòóöôœøṕŕřßşśšșťțùúüûǘůűūųẃẍÿýźžż·/_,:;'
     const b = 'aaaaaaaaacccddeeeeeeegghiiiiilmnnnnooooooprrsssssttuuuuuuuuuwxyyzzz------'
@@ -1508,71 +1426,6 @@ export function slugify(string) {
         .replace(/-+$/, '') // Trim - from end of text
 }
 
-export function get_category(search) {
-    const event_categories = calendarStore().event_categories;
-    if (event_categories.length === 0) {
-        return { id: -1 };
-    }
-
-    let results = [];
-
-    if (isNaN(search)) {
-        results = event_categories.filter(function(element) {
-            return slugify(element.name) === search;
-        });
-    } else {
-        results = event_categories.filter(function(element) {
-            return element.id === search;
-        });
-    }
-
-    if (results.length < 1) {
-        return { id: -1 };
-    }
-
-    return results[0];
-}
-
-function updateClipboard(newClip) {
-    navigator.clipboard.writeText(newClip).then(
-        () => {
-            /* clipboard successfully set */
-        },
-        () => {
-            /* clipboard write failed */
-        },
-    );
-}
-
-
-export function copy_link(epoch_data, hide_copy_warning = false) {
-    let year = epoch_data.year;
-    let timespan = epoch_data.timespan_number;
-    let day = epoch_data.day;
-
-    let link = `${window.location.origin}/calendars/${calendarStore().hash}?year=${year}&month=${timespan}&day=${day}`;
-
-    navigator.permissions.query({ name: "clipboard-write" })
-        .then((result) => {
-            if (result.state === "granted" || result.state === "prompt") {
-                updateClipboard(link);
-                if (hide_copy_warning) {
-                    notify(
-                        "Quick reminder: The copied date will not be visible to\nguests or players due to your calendar's settings.",
-                        "warn"
-                    );
-                } else {
-                    notify(
-                        "Copied to clipboard!",
-                        "success"
-                    );
-                }
-            } else {
-                notify("Failed to copy to clipboard. Please allow the browser to access your clipboard.", "error");
-            }
-        });
-}
-
 export function hslToHex(h, s, l) {
     l /= 100;
     let a = s * Math.min(l, 1 - l) / 100;
@@ -1584,19 +1437,3 @@ export function hslToHex(h, s, l) {
     return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-export function notify(name, type) {
-    if (name instanceof Error) {
-        console.error(name);
-        name = name.response?.data?.message ?? name.message ?? "An unexpected error occurred";
-        type = type ?? "error";
-    }
-    if (type === "error") {
-        console.error("Notification:", name);
-    }
-    window.dispatchEvent(new CustomEvent('notify', {
-        detail: {
-            content: name,
-            type,
-        }
-    }));
-}

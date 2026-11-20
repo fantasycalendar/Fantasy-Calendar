@@ -1,7 +1,8 @@
 import axios from "axios";
 import CollapsibleComponent from "./collapsible_component";
 import { _update_dynamic } from "./calendar_ajax_functions";
-import { evaluate_calendar_start, notify } from "./calendar_functions";
+import { evaluate_calendar_start } from "./calendar_functions";
+import { notify } from "./page_functions";
 
 class CalendarLinkingCollapsible extends CollapsibleComponent {
     _children = [];

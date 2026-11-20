@@ -1,7 +1,7 @@
 import axios from "axios";
 import Swal from "sweetalert2";
 import CollapsibleComponent from "./collapsible_component";
-import { notify } from "./calendar_functions";
+import { notify } from "./page_functions";
 
 class UserManagementCollapsible extends CollapsibleComponent {
     reordering = false;

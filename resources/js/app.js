@@ -68,7 +68,7 @@ window.Mustache = Mustache;
 import { escapeHtml } from './escape-html.js';
 window.sanitizeHtml = escapeHtml;
 
-import { linked_popup } from './calendar/calendar_functions.js';
+import { linked_popup } from './calendar/page_functions.js';
 window.linked_popup = linked_popup;
 
 import Alpine from 'alpinejs'

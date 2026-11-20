@@ -1,5 +1,5 @@
 import { _update_dynamic, update_all, update_dynamic, update_name } from "./calendar_ajax_functions.js";
-import { notify } from "./calendar_functions";
+import { notify } from "./page_functions";
 import _ from "lodash";
 
 export default () => ({

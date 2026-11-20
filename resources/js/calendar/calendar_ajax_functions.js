@@ -1,4 +1,5 @@
-import { clone, notify } from "./calendar_functions";
+import { clone } from "./calendar_functions";
+import { notify } from "./page_functions";
 import _ from "lodash";
 import Alpine from 'alpinejs';
 

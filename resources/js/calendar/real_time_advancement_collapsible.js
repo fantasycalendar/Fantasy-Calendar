@@ -1,5 +1,5 @@
 import CollapsibleComponent from "./collapsible_component";
-import { notify } from "./calendar_functions";
+import { notify } from "./page_functions";
 
 class RealTimeAdvancementCollapsible extends CollapsibleComponent {
     collapsible_name = "Real-Time Advancement";

@@ -1,4 +1,5 @@
-import { clone, get_category } from "./calendar/calendar_functions";
+import { clone } from "./calendar/calendar_functions";
+import { get_category } from "./calendar/page_functions";
 
 export default () => ({
     open: false,

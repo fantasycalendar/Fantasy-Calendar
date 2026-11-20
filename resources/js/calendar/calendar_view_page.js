@@ -1,7 +1,7 @@
 import _ from "lodash";
 import { update_dynamic, get_dynamic_data, check_last_change } from "./calendar_ajax_functions.js";
 import { bind_calendar_events, registerMousemoveCallback } from './calendar_manager.js';
-import { valid_preview_date } from "./calendar_functions.js";
+import { valid_preview_date } from "./page_functions.js";
 import Perms from "../perms.js";
 
 export default (calendar_structure) => ({

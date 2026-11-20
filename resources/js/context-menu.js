@@ -1,4 +1,4 @@
-import { copy_link, valid_preview_date } from "./calendar/calendar_functions.js";
+import { copy_link, valid_preview_date } from "./calendar/page_functions.js";
 import { submit_hide_show_event } from "./calendar/calendar_ajax_functions.js";
 
 let hide_copy_warning = false;

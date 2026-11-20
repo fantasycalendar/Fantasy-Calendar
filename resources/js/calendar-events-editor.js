@@ -1,5 +1,6 @@
 import { submit_new_event, submit_edit_event, submit_delete_event } from "./calendar/calendar_ajax_functions";
-import { ordinal_suffix_of, precisionRound, clone, notify, convert_year } from "./calendar/calendar_functions";
+import { ordinal_suffix_of, precisionRound, clone, convert_year } from "./calendar/calendar_functions";
+import { notify } from "./calendar/page_functions";
 import { moon_phases } from "./calendar/calendar_variables";
 import { eventHasChanged } from "./calendar/event_change_detection";
 import { resolveEventIndex, conditionsWithGlobalEventIndices } from "./calendar/event_index";

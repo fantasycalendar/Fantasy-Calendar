@@ -1,4 +1,5 @@
-import { ordinal_suffix_of, get_category } from "./calendar/calendar_functions";
+import { ordinal_suffix_of } from "./calendar/calendar_functions";
+import { get_category } from "./calendar/page_functions";
 import { moon_phases } from "./calendar/calendar_variables";
 import { event_evaluator } from "./calendar/calendar_workers";
 import Alpine from 'alpinejs';
