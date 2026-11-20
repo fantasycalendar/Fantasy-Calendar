@@ -701,19 +701,19 @@ class SeasonsCollapsible extends CollapsibleComponent {
                 if (season.transition_length === 0) {
                     errors.push({
                         path: `seasons.data.${season_index}.transition_length`,
-                        message: `Season <i>${season.name}</i> can't have 0 transition length.`
+                        message: `Season "${season.name}" can't have 0 transition length.`
                     });
                 }
             } else if (season.timespan >= this.months.length) {
                 errors.push({
                     path: `seasons.data.${season_index}.timespan`,
-                    message: `Season <i>${season.name}</i> is now on a non-existent month!`
+                    message: `Season "${season.name}" is now on a non-existent month!`
                 });
             } else {
                 if (this.months[season.timespan].interval !== 1) {
                     errors.push({
                         path: `seasons.data.${season_index}.timespan`,
-                        message: `Season <i>${season.name}</i> can't be on a leaping month.`
+                        message: `Season "${season.name}" can't be on a leaping month.`
                     });
                 }
 
@@ -722,7 +722,7 @@ class SeasonsCollapsible extends CollapsibleComponent {
                     if (season.timespan === clashingSeason.timespan && season.day === clashingSeason.day) {
                         errors.push({
                             path: `seasons.data.${season_index}.timespan`,
-                            message: `Season <i>${season.name}</i> and <i>${clashingSeason.name}</i> cannot be on the same month and day.`
+                            message: `Season "${season.name}" and "${clashingSeason.name}" cannot be on the same month and day.`
                         });
                     }
                 }
