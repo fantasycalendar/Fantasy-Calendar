@@ -201,7 +201,7 @@ export default (calendar_structure) => ({
                             this.autoload(true);
                             resolve(true)
                         } else {
-                            localStorage.clear();
+                            localStorage.removeItem('autosave');
                             resolve(false)
                         }
                     });

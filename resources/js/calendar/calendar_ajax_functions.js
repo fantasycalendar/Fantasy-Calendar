@@ -223,7 +223,7 @@ export function create_calendar() {
         events: JSON.stringify(store.events),
         event_categories: JSON.stringify(store.event_categories)
     }).then((result) => {
-        localStorage.clear();
+        localStorage.removeItem('autosave');
         window.location.href = store.base_url("/calendars/" + result.data.hash + "/edit");
     })
 }
