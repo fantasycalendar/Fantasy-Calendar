@@ -86,7 +86,9 @@ export default () => ({
         return this.serializeConditionsData(this.condition_tree);
     },
 
-    serializeConditionsData(elements){
+    // Children of an "at least N" group are counted, not chained, so they're
+    // stored without operators between them.
+    serializeConditionsData(elements, in_num_group = false){
         let stack = [];
         for (let element of elements) {
             switch (element.data_type) {
@@ -108,9 +110,9 @@ export default () => ({
                     let group = [groupType, []];
                     stack.push(group);
                     if (element.children.length > 0) {
-                        group[1] = this.serializeConditionsData(element.children);
+                        group[1] = this.serializeConditionsData(element.children, element.type === "num");
                     }
-                    if (element.operator) {
+                    if (element.operator && !in_num_group) {
                         stack.push([element.operator]);
                     }
                     break;
@@ -123,7 +125,7 @@ export default () => ({
                             : element.values
                     ];
                     stack.push(condition);
-                    if (element.operator) {
+                    if (element.operator && !in_num_group) {
                         stack.push([element.operator]);
                     }
                     break;
@@ -616,10 +618,17 @@ export default () => ({
     },
 
     setGroupType(groupId, type) {
-        this.conditionsHashmap[groupId].type = type;
+        let group = this.conditionsHashmap[groupId];
+        group.type = type;
 
         if (type === 'num') {
-            this.conditionsHashmap[groupId].minimum ||= 1;
+            group.minimum ||= 1;
+        } else {
+            // Children of an "at least N" group may have no operators between
+            // them; a chained group needs one between every pair.
+            group.children.slice(0, -1).forEach((child) => {
+                child.operator ||= "&&";
+            });
         }
 
         this.$dispatch('conditions-manually-changed');

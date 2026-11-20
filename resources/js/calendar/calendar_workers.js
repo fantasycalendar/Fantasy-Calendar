@@ -1230,6 +1230,10 @@ export var event_evaluator = {
 
             var condition = array[i];
 
+            // Operators don't belong in a counted group, but some were saved
+            // there; skip them.
+            if (condition.length === 1) continue;
+
             var is_array = Array.isArray(condition[1]);
 
             if (is_array) {

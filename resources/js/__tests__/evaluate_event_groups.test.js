@@ -788,3 +788,14 @@ describe('operator association direction (backward iteration)', () => {
         expect(event_evaluator.evaluate_event_group(epoch, array)).toBe(false);
     });
 });
+
+describe('evaluate_event_num_group with stray operators', () => {
+    // Editors on this branch saved operators inside "at least N" groups. The
+    // count must ignore them rather than evaluate ["&&"] as a condition.
+    it('counts only the conditions', () => {
+        const epoch = makeEpochData({ year: 2020, timespan_index: 5 });
+
+        expect(event_evaluator.evaluate_event_num_group(epoch, [yearIs(2020), AND, monthIs(5), AND, dayIs(99)], 2)).toBe(true);
+        expect(event_evaluator.evaluate_event_num_group(epoch, [yearIs(2020), AND, monthIs(1), AND, dayIs(99)], 2)).toBe(false);
+    });
+});
