@@ -97,7 +97,12 @@ export default class Calendar {
 
         this.storedChanges = {};
 
-        // TODO: Make recalculation more atomic
+        // A change under any of these keys triggers a full rebuild_calendar():
+        // the year's epoch data, seasons and weather, and every event's
+        // evaluation are all regenerated before re-rendering. Several of these
+        // don't need all of that (e.g. category colors or `hide_events` only
+        // need a re-render, and event edits don't change the epoch data), so
+        // splitting this into cheaper tiers would be a worthwhile speed-up.
         let rerenderKeys = [
             "static_data.year_data",
             "static_data.eras",
@@ -259,18 +264,22 @@ export default class Calendar {
         });
     }
 
-    // "Broker" methods
+    // "Broker" methods: convenience wrappers around the calendar_functions
+    // helpers, bound to this calendar's static_data.
+    //
+    // They take DISPLAY years (what users see, and what dynamic_data and
+    // preview_date hold) and convert_year() them before delegating, since the
+    // helpers expect 0-based years. Calendars without a year zero skip 0 when
+    // displayed, so passing a 0-based year here would be off by one.
     evaluate_calendar_start(year, month = false, day = false, debug = false) {
         return evaluate_calendar_start(this.static_data, convert_year(this.static_data, year), month, day, debug);
     }
 
     get_timespans_in_year(year, inclusive = true) {
-        // TODO: Replace this with something a bit more holistic?
         return get_timespans_in_year(this.static_data, convert_year(this.static_data, year), inclusive);
     }
 
     get_timespans_in_year_as_select_options(year, inclusive = true) {
-        // TODO: Replace this with something a bit more holistic?
         return get_timespans_in_year(this.static_data, convert_year(this.static_data, year), inclusive)
             .map(({ result, reason }, index) => ({
                 name: this.static_data.year_data.timespans[index].name + (!result ? ` (${reason})` : ""),
@@ -279,7 +288,6 @@ export default class Calendar {
     }
 
     does_timespan_appear(year, timespan) {
-        // TODO: Replace this with something a bit more holistic?
         return does_timespan_appear(this.static_data, convert_year(this.static_data, year), timespan);
     }
 
@@ -293,7 +301,6 @@ export default class Calendar {
     }
 
     does_day_appear(year, timespan, day) {
-        // TODO: Replace this with something a bit more holistic?
         return does_day_appear(this.static_data, convert_year(this.static_data, year), timespan, day);
     }
 
