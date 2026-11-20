@@ -180,3 +180,52 @@ describe('weather generation (periodic Gregorian)', () => {
         expect(second).toEqual(first);
     });
 });
+
+describe('season data does not depend on the generated window', () => {
+    async function seasonsOfYear(year, fromYear) {
+        Object.assign(calendar_data_generator, {
+            static_data: structuredClone(gregorian.static_data),
+            dynamic_data: structuredClone(gregorian.dynamic_data),
+            owner: true,
+            events: [],
+            event_categories: [],
+        });
+        const start = convert_year(gregorian.static_data, fromYear);
+        const result = await calendar_data_generator.run_future(start, convert_year(gregorian.static_data, year) + 1, true);
+
+        return Object.values(result.epoch_data)
+            .filter((day) => day.year === year)
+            .map((day) => [day.timespan_index, day.day, day.season]);
+    }
+
+    it.each([2025, 2026, 2027, 2028])('%i is the same generated alone or after earlier years', async (year) => {
+        const alone = await seasonsOfYear(year, year);
+
+        expect(await seasonsOfYear(year, year - 1)).toEqual(alone);
+        expect(await seasonsOfYear(year, year - 3)).toEqual(alone);
+    });
+
+    it('a rendered year has the same seasons with or without long-lookback events', async () => {
+        const events = JSON.parse(readFileSync(resolve(__dirname, '../../../database/seeders/presets/gregorian-events.json'), 'utf-8'));
+        const render = async (events) => {
+            const result = await calendar_data_generator.run({
+                static_data: structuredClone(gregorian.static_data),
+                dynamic_data: { ...structuredClone(gregorian.dynamic_data), year: 2026 },
+                owner: true,
+                events: structuredClone(events),
+                event_categories: [],
+            });
+            const days = [];
+            for (let epoch = result.year_data.start_epoch; epoch <= result.year_data.end_epoch; epoch++) {
+                days.push(result.epoch_data[epoch].season);
+            }
+            return days;
+        };
+
+        const plain = await render([]);
+        expect(await render(events)).toEqual(plain);
+
+        const rising = plain.findIndex((season) => season.rising_equinox);
+        expect(rising).toBe(31 + 28 + 22); // 23 March
+    });
+});

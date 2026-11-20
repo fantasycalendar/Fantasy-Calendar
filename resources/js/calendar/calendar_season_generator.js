@@ -573,7 +573,13 @@ export class Climate {
 
     generate_periodic_seasons() {
 
-        let season_epoch = this.start_epoch - this.settings.season_offset;
+        // The day-by-day season state below drifts up to a day from the exact
+        // cycle after each season change. Start it a full cycle early so it has
+        // always passed one, making every day's data independent of where the
+        // generated range happens to start.
+        let warm_up_start = this.start_epoch - Math.ceil(this.season_length) - 1;
+
+        let season_epoch = warm_up_start - this.settings.season_offset;
 
         this.season.year = season_epoch / this.season_length;
 
@@ -601,6 +607,11 @@ export class Climate {
         }
 
         this.season.season_day = Math.floor(this.seasons[this.season.current_index].length + this.season.day - this.season.total_day);
+
+        for (let epoch = warm_up_start; epoch < this.start_epoch; epoch++) {
+            this.advance_season_state(epoch);
+            this.finish_season_day();
+        }
 
         /* -------------------------------------------------------------------------------------------------------------*/
 
@@ -666,6 +677,18 @@ export class Climate {
 
         if (!this.process_seasons) return;
 
+        this.advance_season_state(epoch);
+
+        let data = this.evaluate_season_data(epoch);
+
+        this.finish_season_day();
+
+        return data;
+
+    }
+
+    advance_season_state(epoch) {
+
         let season_epoch = epoch - this.settings.season_offset;
 
         this.season.year = season_epoch / this.season_length;
@@ -691,15 +714,13 @@ export class Climate {
 
         this.season.season_day++;
 
-        /* -------------------------------------------------------------------------------------------------------------*/
+    }
 
-        let data = this.evaluate_season_data(epoch);
+    finish_season_day() {
 
         if (Math.floor(this.season.year) !== Math.floor(this.season.next_year) && !(Math.floor(this.season.day) >= this.season.total_day)) {
             this.next_season();
         }
-
-        return data;
 
     }
 
