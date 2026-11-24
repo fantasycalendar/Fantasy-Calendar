@@ -635,11 +635,14 @@ export default () => ({
     },
 
     renderOperator(element) {
+        // Older calendars store XOR as '^'; keep that value so x-model selects it.
+        const xor = element.operator === '^' ? '^' : 'XOR';
+
         return `<select class="form-control order-6" data-event-conditions-manager-id="operator-${element.id}" @change="keepFocus('operator-${element.id}')" x-model.lazy="conditionsHashmap['${element.id}'].operator" >
             <option ${element.operator === '&&' ? 'selected' : ''} value='&&'>AND - both must be true</option>
-            <option ${element.operator === 'NAND' ? 'selected' : ''} value='NAND'>NAND - neither can be true</option>
-            <option ${element.operator === 'OR' ? 'selected' : ''} value='||'>OR - at least one is true</option>
-            <option ${element.operator === 'XOR' ? 'selected' : ''} value='XOR'>XOR - only one must be true</option>
+            <option ${element.operator === 'NAND' ? 'selected' : ''} value='NAND'>NAND - they can't both be true</option>
+            <option ${element.operator === '||' ? 'selected' : ''} value='||'>OR - at least one is true</option>
+            <option ${element.operator === xor ? 'selected' : ''} value='${xor}'>XOR - only one must be true</option>
           </select>`;
     }
 

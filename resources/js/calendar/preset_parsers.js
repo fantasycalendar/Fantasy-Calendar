@@ -1369,7 +1369,7 @@ function event_condition_check(conditions) {
 
         if (condition.length === 1) {
             // if it is an operator
-            if (!['^', '&&', '||', 'NAND'].includes(condition[0])) {
+            if (!['^', 'XOR', '&&', '||', 'NAND'].includes(condition[0])) {
                 return false;
             }
         } else if (condition.length === 2) {
@@ -1713,3 +1713,4 @@ export { process_fantasycalendar as _process_fantasycalendar_for_testing };
 function isHex(h) {
     return /(^#[0-9A-F]{6}$)|(^#[0-9A-F]{3}$)/i.test(h);
 }
+export { event_condition_check as _event_condition_check_for_testing };
