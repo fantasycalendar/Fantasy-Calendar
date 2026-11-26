@@ -238,7 +238,7 @@ export default class Calendar {
             this.render_calendar(calendar_data);
         }).catch(error => {
             this.dispatch("notify", {
-                message: error?.errors?.join(' ') ?? error,
+                content: error?.errors?.join(' ') ?? error?.message ?? String(error),
                 type: "error"
             });
         });
@@ -251,7 +251,7 @@ export default class Calendar {
             this.dispatch('render-data-change', result);
         }).catch((err) => {
             this.dispatch("notify", {
-                message: err,
+                content: err?.message ?? String(err),
                 type: "error"
             });
         });

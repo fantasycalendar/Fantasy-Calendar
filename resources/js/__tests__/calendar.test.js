@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import Calendar from '../calendar.js';
+import { render_data_generator } from '../render-data-generator.js';
 
 function loadJSON(filepath) {
     if (!existsSync(filepath)) return null;
@@ -40,6 +41,18 @@ describe('Calendar.rebuild_calendar', () => {
         const notify = dispatched.find(d => d.name === 'notify');
         expect(notify, 'expected a notify dispatch surfacing the init error').toBeTruthy();
         expect(notify.detail.type).toBe('error');
+        // The notification area shows `content`.
+        expect(notify.detail.content).toBe('Your calendar needs at least one month in order to have any days.');
+    });
+
+    it('surfaces render errors as a readable notification', async () => {
+        const dispatched = [];
+        calendar.dispatch = vi.fn((name, detail) => dispatched.push({ name, detail }));
+        vi.spyOn(render_data_generator, 'create_render_data').mockRejectedValueOnce(new Error('Render broke'));
+
+        await calendar.render_calendar({});
+
+        expect(dispatched.find(d => d.name === 'notify').detail).toEqual({ content: 'Render broke', type: 'error' });
     });
 });
 
