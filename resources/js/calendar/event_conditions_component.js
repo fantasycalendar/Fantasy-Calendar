@@ -588,6 +588,9 @@ export default () => ({
     },
 
     renderCondition(condition, parent) {
+        // The type comes from stored calendar data; only known types become classes.
+        const type_class = condition_mapping[condition.type] ? condition.type : "";
+
         let moon_select = ""
         if (condition.type === "Moons") {
             let moon_options = this.$store.calendar.static_data.moons.reduce((html, moon, index) => {
@@ -613,7 +616,7 @@ export default () => ({
 
         return `
         <li class="condition" data-event-conditions-manager-id="${condition.id}" :key="conditionsHashmap['${condition.id}'].id">
-            <div class="condition_container items-center ${condition.type}">
+            <div class="condition_container items-center ${type_class}">
                 ${moon_select}
                 <select class='form-control condition_type order-2' data-event-conditions-manager-id="condition-type-${condition.id}" @change="handleConditionTypeChanged(event, '${condition.id}')">
                   ${condition_types}

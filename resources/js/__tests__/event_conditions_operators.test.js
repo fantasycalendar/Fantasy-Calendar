@@ -48,3 +48,18 @@ describe('calendar import condition check', () => {
         expect(event_condition_check([['Year', '0', ['1']], [operator], ['Year', '0', ['2']]])).toBe(true);
     });
 });
+
+describe('condition markup', () => {
+    it('only uses known condition types as CSS classes', () => {
+        const component = eventConditionsComponent();
+        component.$store = { calendar: { static_data: { moons: [] } } };
+        component.renderConditionOptions = () => '';
+        const container = document.createElement('div');
+
+        container.innerHTML = component.renderCondition({ id: 'elem1', type: 'Month" onmouseover="alert(1)', comparison: 0, values: [] }, false);
+        expect(container.querySelector('[onmouseover]')).toBeNull();
+
+        container.innerHTML = component.renderCondition({ id: 'elem2', type: 'Month', comparison: 0, values: [] }, false);
+        expect(container.querySelector('.condition_container').classList).toContain('Month');
+    });
+});
