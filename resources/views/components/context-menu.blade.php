@@ -2,13 +2,16 @@
     x-data="context_menu"
     id='context_menu'
     x-ref='context_menu'
-    x-show="show"
+    x-show="open"
     x-cloak
     @context-menu.window="activate"
     @date-context-menu.window="activate_for_date"
     @event-context-menu.window="activate_for_event"
     @click.outside="deactivate"
-    :style="`left: ${x}px; top: ${y}px; opacity: ${opacity};`"
+    @keydown.escape.window="open && deactivate()"
+    @scroll.window.capture="open && deactivate()"
+    @resize.window="open && deactivate()"
+    :style="`left: ${x}px; top: ${y}px;`"
     >
     <template x-for="item in items">
         <div

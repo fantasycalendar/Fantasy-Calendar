@@ -4,28 +4,28 @@ import { submit_hide_show_event } from "./calendar/calendar_ajax_functions.js";
 let hide_copy_warning = false;
 
 export default () => ({
-    show: true,
-    opacity: 1,
-    x: -9999,
-    y: -9999,
+    x: 0,
+    y: 0,
     items: [],
 
+    get open() {
+        return this.items.length > 0;
+    },
+
     activate($event) {
+        this.x = $event.detail.click.clientX;
+        this.y = $event.detail.click.clientY;
         this.items = $event.detail.items;
 
+        // Once rendered, keep the whole menu inside the window.
         this.$nextTick(() => {
-            this.x = $event.detail.click.clientX;
-            this.y = $event.detail.click.clientY;
-            this.opacity = 1;
+            this.x = Math.max(0, Math.min(this.x, window.innerWidth - this.$el.offsetWidth));
+            this.y = Math.max(0, Math.min(this.y, window.innerHeight - this.$el.offsetHeight));
         });
     },
 
     deactivate() {
         this.items = [];
-        this.content = "";
-        this.opacity = 0;
-        this.x = -9999;
-        this.y = -9999;
     },
 
     shouldDisable(item) {

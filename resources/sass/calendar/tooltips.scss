@@ -63,7 +63,7 @@
 /* ------------------ Context Menu ----------------- */
 #context_menu {
     width: max-content;
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     background: var(--calendar-bg-color);
