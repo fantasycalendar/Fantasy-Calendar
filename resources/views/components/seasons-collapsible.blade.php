@@ -107,7 +107,7 @@
                         </select>
 
                         <select class='form-control col-span-1 !w-full' x-model.number='season.day' aria-label="Day">
-                            <template x-for="(day, day_index) in _.range(1, months[season.timespan ?? 0].length + 1)" :key="day_index">
+                            <template x-for="(day, day_index) in _.range(1, (months[season.timespan ?? 0]?.length ?? 0) + 1)" :key="day_index">
                                 <option :value="day"  :selected="day === season.day" x-text="day"></option>
                             </template>
                         </select>
