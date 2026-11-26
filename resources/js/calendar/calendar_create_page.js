@@ -243,7 +243,10 @@ export default (calendar_structure) => ({
                 advancement: store.advancement
             });
 
-            this.$dispatch("rebuild-calendar");
+            // A draft without weekdays or months yet has nothing to build.
+            if (store.is_calendar_valid) {
+                this.$dispatch("rebuild-calendar");
+            }
             this.$dispatch("events-changed");
 
             if (popup) {
