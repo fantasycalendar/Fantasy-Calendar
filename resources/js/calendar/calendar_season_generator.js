@@ -807,11 +807,8 @@ export class Climate {
             let sunset_hour = lerp(next_sunset.hour, curr_sunset.hour, this.season.perc);
             let sunset = sunset_hour + sunset_minute / this.static_data.clock.minutes;
 
-            let sunrise_m = (Math.round(fract(sunrise) * this.static_data.clock.minutes)).toString().length < 2 ? "0" + (Math.round(fract(sunrise) * this.static_data.clock.minutes)).toString() : (Math.round(fract(sunrise) * this.static_data.clock.minutes));
-            let sunset_m = (Math.round(fract(sunset) * this.static_data.clock.minutes)).toString().length < 2 ? "0" + (Math.round(fract(sunset) * this.static_data.clock.minutes)).toString() : (Math.round(fract(sunset) * this.static_data.clock.minutes));
-
-            let sunrise_s = Math.floor(sunrise) + ":" + sunrise_m;
-            let sunset_s = Math.floor(sunset) + ":" + sunset_m;
+            let sunrise_s = this.format_time(sunrise);
+            let sunset_s = this.format_time(sunset);
 
             if (this.solstices_appear) {
 
@@ -901,6 +898,15 @@ export class Climate {
             sunrise: sunrise,
             sunset: sunset,
         }
+    }
+
+    // Round to the nearest minute first, so e.g. 7.992h is "8:00", not "7:60".
+    format_time(time) {
+        const minutes_per_hour = this.static_data.clock.minutes;
+        const total_minutes = Math.round(time * minutes_per_hour);
+        const minutes = total_minutes % minutes_per_hour;
+
+        return Math.floor(total_minutes / minutes_per_hour) + ":" + String(minutes).padStart(2, "0");
     }
 
     convert_object_to_time(obj) {

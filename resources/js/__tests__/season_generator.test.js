@@ -138,6 +138,18 @@ describe('season generation (periodic Gregorian)', () => {
         }
     });
 
+    it('formats every sunrise and sunset as hours:minutes, never ":60"', () => {
+        const format = (time) => {
+            const minutes = Math.round(time * 60);
+            return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+        };
+
+        for (const day of days) {
+            expect(day.season.time.sunrise.string, `day ${dateOf(day)}`).toBe(format(day.season.time.sunrise.data));
+            expect(day.season.time.sunset.string, `day ${dateOf(day)}`).toBe(format(day.season.time.sunset.data));
+        }
+    });
+
     it('formats times as hours:minutes', () => {
         const day = days.find((day) => day.timespan_index === 0 && day.day === 1);
 
