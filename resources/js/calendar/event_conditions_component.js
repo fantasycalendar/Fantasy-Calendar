@@ -208,9 +208,11 @@ export default () => ({
     },
 
     addInput(condition, input, value_index = 0) {
-        if (input[0] === "hidden") {
+        // "boolean" conditions (e.g. "Day is intercalary") have nothing to
+        // enter; like master, they carry a fixed value.
+        if (input[0] === "hidden" || input[0] === "boolean") {
             return {
-                type: input[0],
+                type: "hidden",
                 value: "1"
             }
         }
@@ -219,6 +221,7 @@ export default () => ({
             placeholder: input[1] ?? "",
             alt: input[2] ?? "",
             value: condition.values[value_index],
+            default: input[3],
             min: input[4],
             max: input[5]
         }
@@ -391,6 +394,10 @@ export default () => ({
     },
 
     renderConditionOptions(condition) {
+        return this.renderInputs(condition, this.conditionInputs(condition));
+    },
+
+    conditionInputs(condition) {
         let inputs = [];
 
         let conditionInputs = condition_mapping[condition.type][condition.comparison].elements;
@@ -476,6 +483,37 @@ export default () => ({
                 break;
         }
 
+        return inputs;
+    },
+
+    // Fill in any missing values with what their inputs show: a select's first
+    // option, a number's default. Repeats because one value can decide which
+    // options another input offers (e.g. a date's month decides its days).
+    seedDefaultValues(condition) {
+        for (let changed = true, passes = 0; changed && passes < 5; passes++) {
+            changed = false;
+
+            this.conditionInputs(condition).forEach((input, index) => {
+                if (condition.values[index] !== undefined) return;
+
+                let value;
+                if (input.type === "select") {
+                    value = input.values.length ? String(input.values[0].value) : undefined;
+                } else if (input.type === "hidden") {
+                    value = input.value;
+                } else if (input.type !== "select-optgroup") {
+                    value = String(input.default ?? "");
+                }
+
+                if (value !== undefined) {
+                    condition.values[index] = value;
+                    changed = true;
+                }
+            });
+        }
+    },
+
+    renderInputs(condition, inputs) {
         return inputs.reduce((html, input, index) => {
             if (input.type === "select-optgroup") {
                 html += `<select class='form-control order-${index + 3}' data-event-conditions-manager-id="${condition.id}-${index}" @change="setCycleValue('${condition.id}', $event.target.value, ${index}); keepFocus('${condition.id}-${index}')">`;
@@ -516,11 +554,15 @@ export default () => ({
         let optGroupValue = select.options[select.selectedIndex].parentElement.label;
         // Values only carry meaning within one type + comparison; e.g. "Date is
         // exactly" and "Cycle is exactly" share comparison index 0.
-        if (this.conditionsHashmap[id].comparison !== value || this.conditionsHashmap[id].type !== optGroupValue) {
+        let reset = this.conditionsHashmap[id].comparison !== value || this.conditionsHashmap[id].type !== optGroupValue;
+        if (reset) {
             this.conditionsHashmap[id].values = []
         }
         this.conditionsHashmap[id].comparison = value;
         this.conditionsHashmap[id].type = optGroupValue;
+        if (reset) {
+            this.seedDefaultValues(this.conditionsHashmap[id]);
+        }
         // keepFocus also reports the change.
         this.keepFocus(`condition-type-${id}`);
     },
