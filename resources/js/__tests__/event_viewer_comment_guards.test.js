@@ -120,3 +120,47 @@ describe('event viewer unsaved comment guards', () => {
         expect(viewer.editing_comment_content).toBe('');
     });
 });
+
+describe('submitting a comment edit', () => {
+    beforeEach(() => {
+        window.swal = { isVisible: () => false, fire: vi.fn(confirmed) };
+    });
+
+    const editTo = (viewer, html) => {
+        viewer.start_edit_comment(viewer.comments[0]);
+        viewer.event_editor.root.innerHTML = html;
+        viewer.event_editor.handlers['text-change']();
+    };
+
+    it('applies the edit once the server accepts it', async () => {
+        globalThis.axios = { patch: vi.fn(() => Promise.resolve({ data: { success: true } })) };
+        const viewer = makeViewer();
+        editTo(viewer, '<p>Changed</p>');
+
+        viewer.submit_edit_comment(viewer.comments[0]);
+        await flush();
+
+        expect(viewer.comments[0].content).toBe('<p>Changed</p>');
+        expect(viewer.comments[0].editing).toBe(false);
+    });
+
+    it.each([
+        ['rejects it', () => Promise.resolve({ data: { success: false, message: 'Nope' } })],
+        ['fails', () => Promise.reject(new Error('Network Error'))],
+    ])('keeps the original and the open edit when the server %s', async (_, response) => {
+        globalThis.axios = { patch: vi.fn(response) };
+        const notifications = [];
+        const listener = (e) => notifications.push(e.detail);
+        window.addEventListener('notify', listener);
+        const viewer = makeViewer();
+        editTo(viewer, '<p>Changed</p>');
+
+        viewer.submit_edit_comment(viewer.comments[0]);
+        await flush();
+        window.removeEventListener('notify', listener);
+
+        expect(viewer.comments[0].content).toBe('<p>Original comment</p>');
+        expect(viewer.comments[0].editing).toBe(true);
+        expect(notifications).toEqual([expect.objectContaining({ type: 'error' })]);
+    });
+});

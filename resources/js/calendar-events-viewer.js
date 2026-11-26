@@ -162,25 +162,20 @@ export default () => ({
             return;
         }
 
-        axios.patch(this.$store.calendar.apiurl + "/eventcomment/" + comment.id, {
-            content: this.editing_comment_content
-        })
-            .then(function(result) {
-                if (result.data.success && result.data != "") {
-                    notify(
-                        "Comment edited.",
-                        "success"
-                    );
-                } else if (result.data === "") {
-                    notify(
-                        "Error editing comment."
-                    );
-                } else {
-                    notify(
-                        result.data.message
-                    );
+        const content = this.editing_comment_content;
+
+        // Only show the edit once it's saved; otherwise leave it open to retry.
+        axios.patch(this.$store.calendar.apiurl + "/eventcomment/" + comment.id, { content })
+            .then((result) => {
+                if (!result.data?.success) {
+                    notify(result.data?.message || "Error editing comment.", "error");
+                    return;
                 }
-            }).then(() => { this.edit_comment_success(comment, this.editing_comment_content) });
+
+                notify("Comment edited.", "success");
+                this.edit_comment_success(comment, content);
+            })
+            .catch((error) => notify(error));
     },
 
     edit_comment_success(comment, editing_comment_content) {

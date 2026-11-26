@@ -8,7 +8,6 @@
     @event-viewer-modal-add-comment.window="add_comment"
     @event-viewer-modal-delete-comment.window="delete_comment"
     @event-viewer-modal-start-edit-comment.window="start_edit_comment"
-    @event-viewer-modal-edit-comment.window="edit_comment"
     @keydown.escape.window="open && confirm_close($event)"
     x-show.immediate='open'
     x-cloak
