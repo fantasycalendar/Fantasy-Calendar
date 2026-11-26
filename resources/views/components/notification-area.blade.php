@@ -1,18 +1,5 @@
 <div
-    x-data="{
-        notifications: [],
-        add(e) {
-            console.log('Adding notification:', e);
-            this.notifications.push({
-                id: e.timeStamp  + this.notifications.length,
-                type: e.detail.type,
-                content: e.detail.content,
-            })
-        },
-        remove(notification) {
-            this.notifications = this.notifications.filter(i => i.id !== notification.id)
-        },
-    }"
+    x-data="notification_area"
     @notify.window="add($event)"
     class="fixed bottom-0 right-0 flex w-full max-w-xs flex-col space-y-4 pr-4 pb-4 sm:justify-start z-50"
     role="status"
@@ -21,31 +8,12 @@
     <!-- Notification -->
     <template x-for="notification in notifications" :key="notification.id">
         <div
-            x-data="{
-                show: false,
-                timeout: null,
-                init() {
-                    this.$nextTick(() => this.show = true);
-
-                    this.startTimeout();
-                },
-                transitionOut() {
-                    this.show = false;
-
-                    setTimeout(() => this.remove(this.notification), 500);
-                },
-                cancelTimeout() {
-                    clearTimeout(this.timeout);
-                },
-                startTimeout() {
-                    this.timeout = setTimeout(() => this.transitionOut(), 2000);
-                }
-            }"
+            x-data="notification_toast"
             x-show="show"
             x-transition.duration.500ms
             class="pointer-events-auto relative w-full max-w-sm rounded-md border border-gray-200 bg-gray-100 dark:bg-gray-700 p-[1rem] shadow-lg"
-            @mouseenter="cancelTimeout"
-            @mouseleave="startTimeout"
+            @mouseenter="hold"
+            @mouseleave="release"
         >
             <div class="flex items-start">
                 <!-- Icons -->
@@ -76,7 +44,7 @@
 
                 <!-- Remove button -->
                 <div class="ml-[1rem] flex flex-shrink-0">
-                    <button @click="transitionOut()" type="button" class="inline-flex text-gray-400">
+                    <button @click="dismiss()" type="button" class="inline-flex text-gray-400">
                         <svg aria-hidden class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
                         </svg>

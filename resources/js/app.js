@@ -128,8 +128,11 @@ Alpine.data('calendar_view_page', CalendarViewPage);
 import CalendarCreatePage from "./calendar/calendar_create_page.js";
 Alpine.data('calendar_create_page', CalendarCreatePage);
 
+import { notificationArea, notificationToast } from './notification-area.js';
 import ContextMenu from './context-menu.js';
 Alpine.data('context_menu', ContextMenu);
+Alpine.data('notification_area', notificationArea);
+Alpine.data('notification_toast', notificationToast);
 
 import RichEditor from './rich-editor.js';
 Alpine.data('rich_editor', RichEditor);
