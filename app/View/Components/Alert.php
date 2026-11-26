@@ -14,32 +14,32 @@ class Alert extends Component
             'outerClasses' => 'bg-yellow-100 border-l-4 border-yellow-400 dark:border-yellow-600 dark:bg-yellow-900 p-[1rem]',
             'innerClasses' => 'text-sm text-yellow-700 dark:text-yellow-300',
             'iconClasses' => 'text-yellow-400 dark:text-yellow-300',
-            'icon' => 'fa exclamation-triangle'
+            'icon' => 'fa fa-exclamation-triangle'
         ],
         'notice' => [
             'outerClasses' => 'bg-blue-100 border-l-4 border-blue-400 dark:border-blue-600 dark:bg-blue-900 p-[1rem]',
             'innerClasses' => 'text-sm text-blue-700 dark:text-blue-300',
             'iconClasses' => 'text-blue-400 dark:text-blue-300',
-            'icon' => 'fa info-circle'
+            'icon' => 'fa fa-info-circle'
         ],
         'danger' => [
             'outerClasses' => 'bg-red-100 border-l-4 border-red-400 dark:border-red-600 dark:bg-red-900 p-[1rem]',
             'innerClasses' => 'text-sm text-red-700 dark:text-red-300',
-            'iconClasses' => 'fa fa-times-circle text-red-400 dark:text-red-300',
-            'icon' => 'fa times-circle',
+            'iconClasses' => 'text-red-400 dark:text-red-300',
+            'icon' => 'fa fa-times-circle',
         ],
         'success' => [
             'outerClasses' => 'bg-green-100 border-l-4 border-green-400 dark:border-green-600 dark:bg-green-900 p-[1rem]',
             'innerClasses' => 'text-sm text-green-700 dark:text-green-300',
-            'iconClasses' => 'fa fa-check-circle text-green-400 dark:text-green-300',
-            'icon' => 'fa check-circle',
+            'iconClasses' => 'text-green-400 dark:text-green-300',
+            'icon' => 'fa fa-check-circle',
         ]
     ];
 
     /**
      * Create a new component instance.
      */
-    public function __construct(public $type = 'notice', public $icon = 'fa fa-info-circle')
+    public function __construct(public $type = 'notice', public $icon = null)
     {
     }
 
