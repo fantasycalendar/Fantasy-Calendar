@@ -1,10 +1,12 @@
-@props(['deleteFunction' => null, 'highlightRowWhen' => null, 'itemKey' => 'index'])
+@props(['deleteFunction' => null, 'highlightRowWhen' => null, 'itemKey' => 'index', 'startExpanded' => false])
+
+{{-- Used inside a collapsible's x-for; expects `index`, `deleting` and `reordering` in scope. --}}
 
 <div class="dark:border-white/10 border-x border-t last-of-type:border-b px-2 !py-0.5 first-of-type:rounded-t last-of-type:rounded-b draggable-source" :data-id="{{ $itemKey }}"
      @if($highlightRowWhen)
          :class="{ 'bg-gray-100 dark:bg-white/5': {{ $highlightRowWhen }}}"
      @endif
-     x-data="{ collapsed: (typeof season == 'undefined') }">
+     x-data="{ collapsed: {{ $startExpanded ? 'false' : 'true' }} }">
 
     <div class='flex items-center w-full gap-x-2' x-show="deleting !== index">
         <div x-show="reordering"

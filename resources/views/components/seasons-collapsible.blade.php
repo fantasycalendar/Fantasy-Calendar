@@ -54,7 +54,7 @@
 
 <div class='sortable list-group my-2' x-ref="seasons-sortable">
     <template x-for="(season, index) in seasons" x-ref="seasons-sortable-template" :key="season._id">
-        <x-sortable-item item-key="season._id" deleteFunction="removeSeason(index)">
+        <x-sortable-item item-key="season._id" deleteFunction="removeSeason(index)" :start-expanded="true">
             <x-slot:inputs>
                 <input type='text' class='name-input small-input form-control' x-model.lazy='season.name'></input>
             </x-slot:inputs>
