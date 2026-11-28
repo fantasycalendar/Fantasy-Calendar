@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+const swal = vi.hoisted(() => ({}));
+vi.mock('sweetalert2', () => ({ default: swal }));
+const axios = vi.hoisted(() => ({}));
+vi.mock('axios', () => ({ default: axios }));
+
 vi.mock('quill', () => ({
     default: class FakeQuill {
         constructor(element) {
@@ -42,8 +47,8 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('event viewer unsaved comment guards', () => {
     beforeEach(() => {
-        window.swal = { isVisible: () => false, fire: vi.fn(confirmed) };
-        globalThis.axios = { patch: vi.fn(() => Promise.resolve({ data: { success: true } })) };
+        Object.assign(swal, { isVisible: () => false, fire: vi.fn(confirmed) });
+        Object.assign(axios, { patch: vi.fn(() => Promise.resolve({ data: { success: true } })) });
     });
 
     it('clones straight away, once, when there is no draft', async () => {
@@ -52,7 +57,7 @@ describe('event viewer unsaved comment guards', () => {
         viewer.confirm_clone();
         await flush();
 
-        expect(window.swal.fire).not.toHaveBeenCalled();
+        expect(swal.fire).not.toHaveBeenCalled();
         expect(viewer.$dispatch).toHaveBeenCalledTimes(1);
         expect(viewer.$dispatch).toHaveBeenCalledWith('event-editor-modal-clone-event', { event_id: 3, epoch: 0 });
     });
@@ -64,7 +69,7 @@ describe('event viewer unsaved comment guards', () => {
         viewer.confirm_clone();
         await flush();
 
-        expect(window.swal.fire).toHaveBeenCalledTimes(1);
+        expect(swal.fire).toHaveBeenCalledTimes(1);
         expect(viewer.$dispatch).toHaveBeenCalledTimes(1);
     });
 
@@ -75,7 +80,7 @@ describe('event viewer unsaved comment guards', () => {
         viewer.confirm_edit();
         await flush();
 
-        expect(window.swal.fire).toHaveBeenCalledTimes(1);
+        expect(swal.fire).toHaveBeenCalledTimes(1);
     });
 
     it('asks before closing over a changed, unsubmitted comment edit', async () => {
@@ -87,7 +92,7 @@ describe('event viewer unsaved comment guards', () => {
         viewer.confirm_close(closeEvent());
         await flush();
 
-        expect(window.swal.fire).toHaveBeenCalledTimes(1);
+        expect(swal.fire).toHaveBeenCalledTimes(1);
     });
 
     it('closes without asking when a comment edit has no changes', () => {
@@ -96,7 +101,7 @@ describe('event viewer unsaved comment guards', () => {
 
         viewer.confirm_close(closeEvent());
 
-        expect(window.swal.fire).not.toHaveBeenCalled();
+        expect(swal.fire).not.toHaveBeenCalled();
         expect(viewer.open).toBe(false);
     });
 
@@ -107,8 +112,8 @@ describe('event viewer unsaved comment guards', () => {
         viewer.submit_edit_comment(viewer.comments[0]);
         await flush();
 
-        expect(window.swal.fire).not.toHaveBeenCalled();
-        expect(globalThis.axios.patch).toHaveBeenCalledWith('/api/eventcomment/7', { content: '<p>Original comment</p>' });
+        expect(swal.fire).not.toHaveBeenCalled();
+        expect(axios.patch).toHaveBeenCalledWith('/api/eventcomment/7', { content: '<p>Original comment</p>' });
     });
 
     it('cancelling an edit forgets its content', () => {
@@ -123,7 +128,7 @@ describe('event viewer unsaved comment guards', () => {
 
 describe('submitting a comment edit', () => {
     beforeEach(() => {
-        window.swal = { isVisible: () => false, fire: vi.fn(confirmed) };
+        Object.assign(swal, { isVisible: () => false, fire: vi.fn(confirmed) });
     });
 
     const editTo = (viewer, html) => {
@@ -133,7 +138,7 @@ describe('submitting a comment edit', () => {
     };
 
     it('applies the edit once the server accepts it', async () => {
-        globalThis.axios = { patch: vi.fn(() => Promise.resolve({ data: { success: true } })) };
+        Object.assign(axios, { patch: vi.fn(() => Promise.resolve({ data: { success: true } })) });
         const viewer = makeViewer();
         editTo(viewer, '<p>Changed</p>');
 
@@ -148,7 +153,7 @@ describe('submitting a comment edit', () => {
         ['rejects it', () => Promise.resolve({ data: { success: false, message: 'Nope' } })],
         ['fails', () => Promise.reject(new Error('Network Error'))],
     ])('keeps the original and the open edit when the server %s', async (_, response) => {
-        globalThis.axios = { patch: vi.fn(response) };
+        Object.assign(axios, { patch: vi.fn(response) });
         const notifications = [];
         const listener = (e) => notifications.push(e.detail);
         window.addEventListener('notify', listener);

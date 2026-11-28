@@ -3,6 +3,7 @@ import CollapsibleComponent from "./collapsible_component";
 import { _update_dynamic } from "./calendar_ajax_functions";
 import { evaluate_calendar_start } from "./calendar_functions";
 import { notify } from "./page_functions";
+import swal from "sweetalert2";
 
 class CalendarLinkingCollapsible extends CollapsibleComponent {
     _children = [];

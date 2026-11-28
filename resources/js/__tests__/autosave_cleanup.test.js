@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+const swal = vi.hoisted(() => ({}));
+vi.mock('sweetalert2', () => ({ default: swal }));
+const axios = vi.hoisted(() => ({}));
+vi.mock('axios', () => ({ default: axios }));
+
 vi.mock('alpinejs', () => ({ default: { store: () => store } }));
 
 /**
@@ -26,7 +31,7 @@ beforeEach(() => {
 
 describe('autosave cleanup', () => {
     it('creating the calendar removes only the autosave', async () => {
-        globalThis.axios = { post: vi.fn(() => Promise.resolve({ data: { hash: 'abc' } })) };
+        Object.assign(axios, { post: vi.fn(() => Promise.resolve({ data: { hash: 'abc' } })) });
         delete window.location;
         window.location = { href: '' };
         const { create_calendar } = await import('../calendar/calendar_ajax_functions.js');
@@ -38,7 +43,7 @@ describe('autosave cleanup', () => {
     });
 
     it('starting over removes only the autosave', async () => {
-        window.swal = { fire: vi.fn(() => Promise.resolve({ dismiss: 'cancel' })) };
+        Object.assign(swal, { fire: vi.fn(() => Promise.resolve({ dismiss: 'cancel' })) });
         const { default: createPageFactory } = await import('../calendar/calendar_create_page.js');
         const page = createPageFactory({});
 

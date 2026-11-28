@@ -1,4 +1,5 @@
 import CollapsibleComponent from "./collapsible_component";
+import _ from "lodash";
 
 class WeekdaysCollapsible extends CollapsibleComponent {
 

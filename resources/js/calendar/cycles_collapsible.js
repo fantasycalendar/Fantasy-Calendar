@@ -1,4 +1,5 @@
 import CollapsibleComponent from "./collapsible_component.js";
+import swal from "sweetalert2";
 
 class CyclesCollapsible extends CollapsibleComponent {
 

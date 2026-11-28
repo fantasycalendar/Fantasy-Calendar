@@ -4,6 +4,8 @@ import { notify } from "./calendar/page_functions";
 import { moon_phases } from "./calendar/calendar_variables";
 import { eventHasChanged } from "./calendar/event_change_detection";
 import { resolveEventIndex, conditionsWithGlobalEventIndices } from "./calendar/event_index";
+import _ from "lodash";
+import swal from "sweetalert2";
 
 function createEventTesterWorker() {
     // In dev, the Vite dev server runs on a different port than the app, which

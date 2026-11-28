@@ -2,6 +2,7 @@ import { clone } from "./calendar_functions";
 import { notify } from "./page_functions";
 import _ from "lodash";
 import Alpine from 'alpinejs';
+import axios from "axios";
 
 function calendarStore() { return Alpine.store('calendar'); }
 

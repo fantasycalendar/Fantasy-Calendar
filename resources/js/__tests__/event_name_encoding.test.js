@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const swal = vi.hoisted(() => ({}));
+vi.mock('sweetalert2', () => ({ default: swal }));
 import _ from 'lodash';
 import { escapeHtml, unescapeHtml } from '../escape-html.js';
 import eventEditorFactory from '../calendar-events-editor.js';
@@ -66,7 +69,7 @@ describe('event editor does not encode names into the store', () => {
 
     it('clones with a verbatim name', async () => {
         const fired = Promise.resolve({ dismiss: undefined });
-        window.swal = { isVisible: () => false, fire: vi.fn(() => fired) };
+        Object.assign(swal, { isVisible: () => false, fire: vi.fn(() => fired) });
         editor.working_event = { name: 'Tom & Jerry', data: {}, settings: {} };
 
         editor.confirm_clone();

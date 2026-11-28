@@ -1,6 +1,7 @@
 import CollapsibleComponent from "./collapsible_component.js";
 import _ from "lodash";
 import { fract, get_colors_for_season, hslToHex, lerp } from "./calendar_functions.js";
+import swal from "sweetalert2";
 
 function create_season_events(complex, static_data) {
 

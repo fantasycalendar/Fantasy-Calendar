@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const swal = vi.hoisted(() => ({}));
+vi.mock('sweetalert2', () => ({ default: swal }));
 import createPageFactory from '../calendar/calendar_create_page.js';
 
 /**
@@ -7,7 +10,7 @@ import createPageFactory from '../calendar/calendar_create_page.js';
  * unsaved calendar — after they answer the prompt.
  */
 function makePage(answer) {
-    window.swal = { fire: vi.fn(() => Promise.resolve(answer)) };
+    Object.assign(swal, { fire: vi.fn(() => Promise.resolve(answer)) });
     const page = createPageFactory({});
     page.autoload = vi.fn();
     return page;
@@ -22,7 +25,7 @@ describe('queryAutoload', () => {
         const page = makePage({});
 
         await expect(page.queryAutoload()).resolves.toBe(false);
-        expect(window.swal.fire).not.toHaveBeenCalled();
+        expect(swal.fire).not.toHaveBeenCalled();
     });
 
     it('resolves true when the user continues', async () => {

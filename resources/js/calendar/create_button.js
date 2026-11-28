@@ -7,6 +7,7 @@ import {
 } from "./calendar_ajax_functions.js";
 import { notify } from "./page_functions";
 import _ from "lodash";
+import axios from "axios";
 
 export default () => ({
 

@@ -1,4 +1,5 @@
 import _ from "lodash";
+import Sortable from "sortablejs";
 
 // Ids are saved with static_data, so they must not collide with ones from an
 // earlier session (a per-page counter like _.uniqueId would). Random rather

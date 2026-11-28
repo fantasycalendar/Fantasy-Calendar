@@ -1,3 +1,6 @@
+import swal from 'sweetalert2';
+import axios from 'axios';
+
 export default () => ({
     chosen_view: "owner",
     open: false,

@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { bind_calendar_events } from "./calendar_manager.js";
 import Perms from "../perms.js";
+import swal from "sweetalert2";
 
 export default (calendar_structure) => ({
 

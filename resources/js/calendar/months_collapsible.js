@@ -1,6 +1,7 @@
 import CollapsibleComponent from "./collapsible_component.js";
 import { ordinal_suffix_of } from "./calendar_functions.js";
 import _ from "lodash";
+import swal from "sweetalert2";
 
 class MonthsCollapsible extends CollapsibleComponent {
 

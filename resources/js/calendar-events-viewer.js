@@ -4,6 +4,8 @@ import { clone } from "./calendar/calendar_functions";
 import { notify } from "./calendar/page_functions";
 import { resolveEventIndex } from "./calendar/event_index";
 import { normalizeDescription } from "./calendar/event_change_detection";
+import swal from "sweetalert2";
+import axios from "axios";
 
 const is_empty_comment = (content) => content === "" || content === "<p><br></p>";
 

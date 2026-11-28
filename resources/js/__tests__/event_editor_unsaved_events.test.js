@@ -1,5 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const swal = vi.hoisted(() => ({}));
+vi.mock('sweetalert2', () => ({ default: swal }));
 import _ from 'lodash';
 import { escapeHtml } from '../escape-html.js';
 import eventEditorFactory from '../calendar-events-editor.js';
@@ -34,7 +37,7 @@ describe('event editor with unsaved (create page) events', () => {
     beforeEach(() => {
         window._ = _;
         window.sanitizeHtml = escapeHtml;
-        window.swal = { fire: vi.fn(() => new Promise(() => {})) };
+        Object.assign(swal, { fire: vi.fn(() => new Promise(() => {})) });
     });
 
     it('edits an unsaved event addressed by new-${index}', () => {
@@ -61,7 +64,7 @@ describe('event editor with unsaved (create page) events', () => {
 
         editor.confirm_delete_event({ detail: { event_db_id: 'new-1' } });
 
-        expect(window.swal.fire).toHaveBeenCalledWith(
+        expect(swal.fire).toHaveBeenCalledWith(
             expect.objectContaining({ html: expect.stringContaining('"Second"') }),
         );
     });
@@ -72,6 +75,6 @@ describe('event editor with unsaved (create page) events', () => {
         expect(() => editor.edit_event({ detail: { event_db_id: 999, epoch: 0 } })).not.toThrow();
         expect(() => editor.confirm_delete_event({ detail: { event_db_id: 999 } })).not.toThrow();
         expect(editor.open).toBeFalsy();
-        expect(window.swal.fire).not.toHaveBeenCalled();
+        expect(swal.fire).not.toHaveBeenCalled();
     });
 });

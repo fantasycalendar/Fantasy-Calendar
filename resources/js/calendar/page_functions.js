@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { slugify } from "./calendar_functions.js";
+import swal from 'sweetalert2';
 
 // Helpers that need the page: the calendar store, window, swal. Kept out of
 // calendar_functions.js, which the event-testing web worker also loads.

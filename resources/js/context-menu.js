@@ -1,5 +1,6 @@
 import { copy_link, valid_preview_date } from "./calendar/page_functions.js";
 import { submit_hide_show_event } from "./calendar/calendar_ajax_functions.js";
+import swal from "sweetalert2";
 
 let hide_copy_warning = false;
 
