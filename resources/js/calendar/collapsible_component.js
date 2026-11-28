@@ -41,9 +41,14 @@ export default class CollapsibleComponent {
     dropped(start, end) {
         if (start === end) return;
 
-        // We've essentially gotta make Alpine aware of the change in key order
-        // First we get the keys of all the elements in the <template>,
-        // then we call `.shift()` to remove the <template> tag itself.
+        // SortableJS has already moved the DOM rows, so tell Alpine's x-for the
+        // keys are now in that order; otherwise it "fixes" the DOM back on the
+        // next render. Get the keys of all the elements in the <template>, then
+        // `.shift()` off the <template> tag itself.
+        //
+        // `_x_prevKeys` is Alpine's private record of x-for's key order (no
+        // public API exists for this). __tests__/alpine_internals.test.js fails
+        // if an Alpine upgrade stops using it.
         let order = this.draggable.toArray();
         order.shift()
 
