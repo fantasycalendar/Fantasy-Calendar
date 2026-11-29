@@ -7,6 +7,7 @@ export default (calendar_structure) => ({
 
     last_mouse_move: false,
     poll_timer: false,
+    poll_generation: 0,
     instapoll: false,
     new_dynamic_change: false,
 
@@ -98,11 +99,20 @@ export default (calendar_structure) => ({
         this.$dispatch("events-changed");
     },
 
+    // Only one polling loop may run at a time. check_dates() is called from the
+    // timer, on window focus and on mouse move, so each call cancels the pending
+    // timer and claims a new generation. A request from an older generation
+    // finishes without applying its result or scheduling another poll.
     check_dates() {
         const store = this.$store.calendar;
+        clearTimeout(this.poll_timer);
+        const generation = ++this.poll_generation;
         if ((document.hasFocus() && (Date.now() - this.last_mouse_move) < 10000) || store.advancement.advancement_enabled) {
             this.instapoll = false;
             check_last_change(store.hash).then((result) => {
+                if (generation !== this.poll_generation) {
+                    return;
+                }
                 this.new_dynamic_change = new Date(result.data.last_dynamic_change)
                 if (this.new_dynamic_change > store.last_dynamic_change) {
                     store.last_dynamic_change = this.new_dynamic_change
@@ -116,7 +126,9 @@ export default (calendar_structure) => ({
                         });
                 }
             }).catch(() => {}).finally(() => {
-                this.poll_timer = setTimeout(this.check_dates.bind(this), 5000);
+                if (generation === this.poll_generation) {
+                    this.poll_timer = setTimeout(this.check_dates.bind(this), 5000);
+                }
             });
         } else {
             this.instapoll = true;
