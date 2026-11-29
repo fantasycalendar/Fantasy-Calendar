@@ -79,8 +79,5 @@ class NormalizeEventNamesMigrationTest extends TestCase
         $this->assertSame('<b>Feast</b> day', $this->nameOf($tagged));
         $this->assertSame('Old &amp; Gone', $this->nameOf($softDeleted));
         $this->assertFalse(Schema::hasTable('calendar_event_name_backups'));
-
-        // Leave the schema as migrate:fresh would.
-        $migration->up();
     }
 }
