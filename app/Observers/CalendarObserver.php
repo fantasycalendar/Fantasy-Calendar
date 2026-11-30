@@ -9,14 +9,14 @@ class CalendarObserver
 {
     public function saving(Calendar $calendar) {
         if($calendar->isDirty('dynamic_data')) {
-            $calendar->last_dynamic_change = date('Y-m-d h:i:s');
+            $calendar->last_dynamic_change = now()->toDateTimeString();
             $calendar->dynamic('epoch', $calendar->epoch->epoch);
 
             DateChanged::dispatchIf($calendar->children()->exists(), $calendar, $calendar->dynamic('epoch'));
         }
 
         if($calendar->isDirty('static_data')) {
-            $calendar->last_static_change = date('Y-m-d h:i:s');
+            $calendar->last_static_change = now()->toDateTimeString();
         }
     }
 
