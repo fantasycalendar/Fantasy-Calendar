@@ -2,6 +2,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import CollapsibleComponent from "./collapsible_component";
 import { notify } from "./page_functions";
+import { escapeHtml } from "../escape-html.js";
 
 class UserManagementCollapsible extends CollapsibleComponent {
     reordering = false;
@@ -71,7 +72,7 @@ class UserManagementCollapsible extends CollapsibleComponent {
 
         Swal.fire({
             title: "Removing User",
-            html: `<p>Are you sure you want to cancel your invitation to <strong>${invited_email}</strong>?</p>`,
+            html: `<p>Are you sure you want to cancel your invitation to <strong>${escapeHtml(invited_email)}</strong>?</p>`,
             showCancelButton: true,
             confirmButtonColor: '#d33',
             cancelButtonColor: '#3085d6',
@@ -106,7 +107,7 @@ class UserManagementCollapsible extends CollapsibleComponent {
 
         Swal.fire({
             title: "Removing User",
-            html: `<p>Are you sure you want to remove <strong>${user_name}</strong> from this calendar?</p>`,
+            html: `<p>Are you sure you want to remove <strong>${escapeHtml(user_name)}</strong> from this calendar?</p>`,
             input: 'checkbox',
             inputPlaceholder: 'Remove all of their contributions as well',
             inputClass: "form-control",
