@@ -15,7 +15,7 @@
 					static_data: @js($calendar->static_data),
 					dynamic_data: @js($calendar->dynamic_data),
 					is_linked: @js($calendar->isLinked()),
-					has_parent: @js($calendar->parent),
+					has_parent: @js((bool) $calendar->parent),
 					parent_hash: @js($calendar->parent?->hash),
 					parent_offset: @js($calendar->parent_offset),
 					events: @js($calendar->events),
