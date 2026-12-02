@@ -18,6 +18,7 @@ import {
 
 import { render_data_generator } from './render-data-generator.js';
 import { calendar_data_generator } from './calendar/calendar_workers.js';
+import { normalizeStaticDataNumbers } from './calendar/static_data_numbers.js';
 import { preset_data } from "./calendar/calendar_variables.js";
 
 export default class Calendar {
@@ -58,7 +59,7 @@ export default class Calendar {
     initialize(data) {
         if ('perms' in data) { this.perms = data.perms; }
         if ('calendar_name' in data) { this.calendar_name = data.calendar_name; }
-        if ('static_data' in data) { this.static_data = data.static_data; }
+        if ('static_data' in data) { this.static_data = normalizeStaticDataNumbers(data.static_data); }
         if ('dynamic_data' in data) { this.dynamic_data = data.dynamic_data; }
         if ('preview_date' in data) { this.preview_date = data.preview_date; }
         if ('events' in data) { this.events = data.events; }
@@ -145,6 +146,10 @@ export default class Calendar {
             }
 
             _.set(this, key, new_value);
+        }
+
+        if (incomingKeys.some(key => key.startsWith('static_data'))) {
+            normalizeStaticDataNumbers(this.static_data);
         }
 
         if (!this.is_calendar_valid) {

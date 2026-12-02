@@ -41,8 +41,8 @@
                     <div class="w-full">Offset:</div>
                 </div>
                 <div class='flex gap-2'>
-                    <input type='number' step="1.0" class='form-control w-full' min='1' x-model.debounce.500='cycle.length'/>
-                    <input type='number' step="1.0" class='form-control w-full' min='0' x-model.debounce.500='cycle.offset'/>
+                    <input type='number' step="1.0" class='form-control w-full' min='1' x-model.debounce.500.number='cycle.length'/>
+                    <input type='number' step="1.0" class='form-control w-full' min='0' x-model.debounce.500.number='cycle.offset'/>
                 </div>
 
                 <div class='flex mt-3'>

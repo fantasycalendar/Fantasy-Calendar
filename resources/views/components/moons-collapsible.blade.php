@@ -12,12 +12,12 @@
             class='form-control'
             min='1'
             placeholder='Cycle'
-            x-model="cycle" />
+            x-model.number="cycle" />
 
         <input type='number'
             class='form-control'
             placeholder='Shift'
-            x-model="shift" />
+            x-model.number="shift" />
 
         <div class='input-group-append'>
             <button type='button' class='btn btn-primary' @click="addMoon">
