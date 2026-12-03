@@ -186,6 +186,7 @@ export default () => ({
                             dynamic_data.epoch = evaluate_calendar_start(static_data, convert_year(static_data, dynamic_data.year), dynamic_data.timespan, dynamic_data.day).epoch;
 
                             this.$dispatch('calendar-updating', {
+                                replace: true,
                                 calendar: buildCalendarUpdate(
                                     clone(calendar.name),
                                     static_data,
@@ -223,6 +224,7 @@ export default () => ({
                     .then((result) => {
                         if (result.value) {
                             this.$dispatch('calendar-updating', {
+                                replace: true,
                                 calendar: buildCalendarUpdate(
                                     "Random Calendar",
                                     RandomCalendar.randomize(this.$store.calendar.static_data),
@@ -309,6 +311,7 @@ export default () => ({
         }
 
         this.$dispatch('calendar-updating', {
+            replace: true,
             calendar: buildCalendarUpdate(
                 preset.name,
                 preset.static_data,

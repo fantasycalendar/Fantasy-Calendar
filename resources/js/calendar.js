@@ -87,14 +87,26 @@ export default class Calendar {
         this.selected_date_manager = new date_manager(this.static_data, this.preview_date.year, this.preview_date.timespan, this.preview_date.day);
     }
 
-    debounceUpdate(incomingChanges) {
+    /**
+     * `replace` swaps in whole objects (a preset or imported calendar) instead
+     * of merging them into the current ones. Pending changes are applied first
+     * so they can't be merged into the replacement afterwards.
+     */
+    debounceUpdate(incomingChanges, { replace = false } = {}) {
         if (!this.debounced_update) {
             this.debounced_update = _.debounce(this.update.bind(this), 10);
         }
+
+        if (replace) {
+            this.debounced_update.flush();
+            this.update(incomingChanges, { replace: true });
+            return;
+        }
+
         this.debounced_update(_.merge(this.storedChanges, incomingChanges));
     }
 
-    update(incomingChanges) {
+    update(incomingChanges, { replace = false } = {}) {
 
         this.storedChanges = {};
 
@@ -141,7 +153,7 @@ export default class Calendar {
             //      >> [{id: 1}, {id: 2}]
             //
             // Ergo: This check allows deleting items from arrays
-            if (!Array.isArray(value) && typeof value === 'object') {
+            if (!replace && !Array.isArray(value) && typeof value === 'object') {
                 new_value = _.merge(original_value, new_value);
             }
 

@@ -272,7 +272,7 @@ export default (calendar_structure) => ({
     },
 
     update_calendar($event) {
-        this.$store.calendar.debounceUpdate($event.detail.calendar);
+        this.$store.calendar.debounceUpdate($event.detail.calendar, { replace: !!$event.detail.replace });
     },
 
     calendar_updated(){
