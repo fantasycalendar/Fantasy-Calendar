@@ -348,30 +348,27 @@ export default () => ({
         }
     },
 
+    // Weekday conditions store the weekday's name, which can come from the
+    // global week or any month's custom week. A stored name that no longer
+    // exists stays selectable rather than being replaced.
     addWeekdaySelect(condition, value_index = 0) {
-        let globalWeek = this.$store.calendar.static_data.year_data.global_week;
+        let year_data = this.$store.calendar.static_data.year_data;
+        let weekdays = [...new Set([
+            ...year_data.global_week,
+            ...year_data.timespans.flatMap(timespan => timespan.week ?? []),
+        ])];
+
         let storedValue = condition.values[value_index];
-
-        // The stored value may be a weekday name (string) from presets,
-        // or a 0-based index (number/string). Normalize to a numeric index.
-        let selectedIndex = Number(storedValue);
-        if (isNaN(selectedIndex)) {
-            selectedIndex = globalWeek.indexOf(storedValue);
+        if (storedValue !== undefined && !weekdays.includes(storedValue)) {
+            weekdays.push(storedValue);
         }
-
-        // Fall back to 0 if the index is out of bounds or unresolvable
-        if (selectedIndex < 0 || selectedIndex >= globalWeek.length) {
-            selectedIndex = 0;
-        }
-
-        condition.values[value_index] = String(selectedIndex);
 
         return {
             type: "select",
-            values: globalWeek.map((weekday_name, index) => ({
+            values: weekdays.map(weekday_name => ({
                 label: weekday_name,
-                value: index,
-                selected: selectedIndex === index
+                value: weekday_name,
+                selected: weekday_name === storedValue
             }))
         }
     },
@@ -520,7 +517,7 @@ export default () => ({
                 for (let optgroup of input.values) {
                     html += `<optgroup label="${optgroup.label}">`;
                     for (let option of optgroup.values) {
-                        html += `<option ${option.selected ? "selected" : ""} value="${option.value}">${sanitizeHtml(option.label)}</option>`;
+                        html += `<option ${option.selected ? "selected" : ""} value="${sanitizeHtml(String(option.value))}">${sanitizeHtml(option.label)}</option>`;
                     }
                     html += `</optgroup>`;
                 }
@@ -528,7 +525,7 @@ export default () => ({
             } else if (input.type === "select") {
                 html += `<select class='form-control order-${index + 3}' data-event-conditions-manager-id="${condition.id}-${index}" @change="keepFocus('${condition.id}-${index}')" x-model.lazy="conditionsHashmap['${condition.id}'].values[${index}]">`;
                 input.values.forEach(option => {
-                    html += `<option ${option.selected ? "selected" : ""} value="${option.value}">${sanitizeHtml(option.label)}</option>`;
+                    html += `<option ${option.selected ? "selected" : ""} value="${sanitizeHtml(String(option.value))}">${sanitizeHtml(option.label)}</option>`;
                 });
                 html += `</select>`;
             } else {

@@ -47,3 +47,30 @@ export function conditionsWithGlobalEventIndices(conditions, connectedEvents = [
         return condition;
     });
 }
+
+/**
+ * Weekday "is exactly" / "is not" conditions can hold a global_week index,
+ * which the evaluator reads as that weekday's name. The editor selects
+ * weekdays by name, so this converts those indices (recursing into groups),
+ * without mutating the stored conditions.
+ */
+export function conditionsWithWeekdayNames(conditions, static_data) {
+    const global_week = static_data?.year_data?.global_week ?? [];
+
+    return (conditions ?? []).map((condition) => {
+        if (Array.isArray(condition[1])) {
+            return [condition[0], conditionsWithWeekdayNames(condition[1], static_data)];
+        }
+
+        if (condition.length === 3 && condition[0] === "Weekday" && (condition[1] === "0" || condition[1] === "1")) {
+            const value = condition[2][0];
+            const name = global_week[Number(value)];
+
+            if (value !== "" && !isNaN(Number(value)) && name !== undefined) {
+                return [condition[0], condition[1], [name, ...condition[2].slice(1)]];
+            }
+        }
+
+        return condition;
+    });
+}

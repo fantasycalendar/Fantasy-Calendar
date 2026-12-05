@@ -3,7 +3,7 @@ import { ordinal_suffix_of, precisionRound, clone, convert_year } from "./calend
 import { notify } from "./calendar/page_functions";
 import { moon_phases } from "./calendar/calendar_variables";
 import { eventHasChanged } from "./calendar/event_change_detection";
-import { resolveEventIndex, conditionsWithGlobalEventIndices } from "./calendar/event_index";
+import { resolveEventIndex, conditionsWithGlobalEventIndices, conditionsWithWeekdayNames } from "./calendar/event_index";
 import _ from "lodash";
 import swal from "sweetalert2";
 
@@ -201,10 +201,12 @@ export default () => ({
     },
 
     // Stored Events conditions point into data.connected_events; the editor
-    // (conditions UI, create_event_data) works with global event indices.
+    // (conditions UI, create_event_data) works with global event indices, and
+    // with weekday names rather than global_week indices.
     editable_copy(event) {
         const copy = clone(event);
         copy.data.conditions = conditionsWithGlobalEventIndices(copy.data.conditions, copy.data.connected_events);
+        copy.data.conditions = conditionsWithWeekdayNames(copy.data.conditions, this.$store.calendar.static_data);
         return copy;
     },
 
