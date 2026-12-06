@@ -548,9 +548,11 @@ export class date_manager {
             this.timespan = this.last_timespan;
         }
 
-        if (!this.timespans_in_year[this.timespan].result || this.day > this.num_days) {
+        if (!this.timespans_in_year[this.timespan].result) {
             this.timespan = this.last_timespan;
             this.day = this.num_days;
+        } else {
+            this.cap_day();
         }
 
     }
