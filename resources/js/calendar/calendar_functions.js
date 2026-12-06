@@ -372,11 +372,22 @@ export class date_manager {
         return this;
     }
 
+    // Only the day that actually changes is applied, like the add_/subtract_
+    // methods: changing the month caps the day to the new month, whereas
+    // re-applying an unchanged day of 31 would overflow into the next one.
+    // The month is applied whenever the manager isn't on it, since a year
+    // change can move it.
     static reconcileDateChange(static_data, current_date, target_date) {
         const manager = new this(static_data, current_date.year, current_date.timespan, current_date.day);
-        manager.year = convert_year(static_data, target_date.year);
-        manager.timespan = target_date.timespan;
-        manager.day = target_date.day;
+        if (target_date.year !== current_date.year) {
+            manager.year = convert_year(static_data, target_date.year);
+        }
+        if (target_date.timespan !== manager.timespan) {
+            manager.timespan = target_date.timespan;
+        }
+        if (target_date.day !== current_date.day) {
+            manager.day = target_date.day;
+        }
         return {
             year: manager.adjusted_year,
             timespan: manager.timespan,
