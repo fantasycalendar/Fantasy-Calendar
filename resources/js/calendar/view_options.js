@@ -91,6 +91,7 @@ export default () => ({
                     button: true
                 })
                     .then(() => {
+                        this.$dispatch('allow-leaving');
                         window.location = '/calendars';
                     })
             })

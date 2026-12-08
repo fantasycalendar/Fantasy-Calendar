@@ -65,6 +65,22 @@ export default () => ({
         this.has_changes = !_.isEqual(this.prev_calendar_data, newData);
     },
 
+    leaving_allowed: false,
+
+    // For when the page navigates away on purpose, e.g. after deleting the calendar.
+    allowLeaving() {
+        this.leaving_allowed = true;
+    },
+
+    confirmLeave(event) {
+        if (!this.has_changes || this.leaving_allowed) {
+            return;
+        }
+
+        event.preventDefault();
+        event.returnValue = '';
+    },
+
     get text() {
         if (this.save_status) {
             switch (this.save_status) {

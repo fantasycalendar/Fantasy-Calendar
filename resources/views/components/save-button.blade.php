@@ -6,6 +6,8 @@
         @calendar-loaded.window="calendarLoaded"
         @calendar-updated.window="calendarUpdated"
         @events-changed.window="calendarUpdated"
+        @beforeunload.window="confirmLeave"
+        @allow-leaving.window="allowLeaving"
         type="button"
         :disabled="disabled"
         x-text="text"
