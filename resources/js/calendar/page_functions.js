@@ -87,8 +87,10 @@ export function get_category(search) {
             return slugify(element.name) === search;
         });
     } else {
+        // Ids are numbers from the database but strings when they come from
+        // a select, e.g. an era's event category.
         results = event_categories.filter(function(element) {
-            return element.id === search;
+            return String(element.id) === String(search);
         });
     }
 
