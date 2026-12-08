@@ -291,28 +291,45 @@ class LocationsCollapsible extends CollapsibleComponent {
         }
     }
 
-    seasonsChanged() {
-        for (let location_index in this.locations) {
-
-            const current_season_count = this.locations[location_index].seasons.length;
-            if (current_season_count > this.seasons.length) {
-                this.locations[location_index].seasons.splice(this.seasons.length, current_season_count - this.seasons.length);
-            } else if (current_season_count < this.seasons.length) {
-
-                this.locations[location_index].seasons = this.locations[location_index].seasons.concat(
-                    this.seasons.slice(current_season_count, this.seasons.length).map(season => {
-                        return {
-                            "time": season.time,
-                            "weather": {
-                                "temp_low": 0,
-                                "temp_high": 0,
-                                "precipitation": 0,
-                                "precipitation_intensity": 0
-                            }
-                        }
-                    })
-                )
+    newLocationSeason(season) {
+        return {
+            "time": _.cloneDeep(season.time),
+            "weather": {
+                "temp_low": 0,
+                "temp_high": 0,
+                "precipitation": 0,
+                "precipitation_intensity": 0
             }
+        }
+    }
+
+    // Each location has one entry per season, in season order. Entries follow
+    // their season by `_id` when seasons are removed or reordered. When no ids
+    // carry over (the seasons were replaced wholesale, e.g. by a preset whose
+    // locations arrive with them) or a location is out of step with the old
+    // seasons, the list is just trimmed or padded at the end.
+    seasonsChanged(_seasons, oldSeasons = []) {
+        const old_ids = (oldSeasons ?? []).map(season => season?._id);
+        const ids_carried_over = this.seasons.some(season => season._id !== undefined && old_ids.includes(season._id));
+
+        for (let location_index in this.locations) {
+            const location = this.locations[location_index];
+
+            if (ids_carried_over && location.seasons.length === old_ids.length) {
+                location.seasons = this.seasons.map(season => {
+                    const old_index = old_ids.indexOf(season._id);
+                    return old_index === -1 || season._id === undefined
+                        ? this.newLocationSeason(season)
+                        : location.seasons[old_index];
+                });
+            } else if (location.seasons.length > this.seasons.length) {
+                location.seasons.splice(this.seasons.length);
+            } else if (location.seasons.length < this.seasons.length) {
+                location.seasons = location.seasons.concat(
+                    this.seasons.slice(location.seasons.length).map(season => this.newLocationSeason(season))
+                );
+            }
+
             this.updateSeasonBasedTime(location_index)
         }
     }
