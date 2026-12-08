@@ -2,6 +2,22 @@ import { _update_dynamic, update_all, update_dynamic, update_name } from "./cale
 import { notify } from "./page_functions";
 import _ from "lodash";
 
+function withoutSyntheticIds(value) {
+    if (Array.isArray(value)) {
+        return value.map(withoutSyntheticIds);
+    }
+
+    if (value !== null && typeof value === 'object') {
+        return Object.fromEntries(
+            Object.entries(value)
+                .filter(([key]) => key !== '_id')
+                .map(([key, item]) => [key, withoutSyntheticIds(item)])
+        );
+    }
+
+    return value;
+}
+
 export default () => ({
 
     timeout: false,
@@ -26,11 +42,14 @@ export default () => ({
         return [].concat(...Object.values(this.errors));
     },
 
+    // The editor sections stamp synthetic `_id`s onto static_data list items
+    // after the snapshot is taken (calendars saved before they existed have
+    // none), so they're left out of every comparison.
     cloneCalendarData(calendar) {
         return {
             calendar_name: _.cloneDeep(calendar.calendar_name),
             dynamic_data: _.cloneDeep(calendar.dynamic_data),
-            static_data: _.cloneDeep(calendar.static_data),
+            static_data: withoutSyntheticIds(calendar.static_data),
             events: _.cloneDeep(calendar.events),
             event_categories: _.cloneDeep(calendar.event_categories),
             advancement: _.cloneDeep(calendar.advancement)
@@ -84,7 +103,7 @@ export default () => ({
         let updateMethod;
         let updateParams = [];
 
-        let staticChanged = !_.isEqual(this.prev_calendar_data.static_data, this.$store.calendar.static_data);
+        let staticChanged = !_.isEqual(this.prev_calendar_data.static_data, withoutSyntheticIds(this.$store.calendar.static_data));
         let dynamicDataChanged = !_.isEqual(this.prev_calendar_data.dynamic_data, this.$store.calendar.dynamic_data);
         let nameChanged = this.prev_calendar_data.calendar_name !== this.$store.calendar.calendar_name;
 
