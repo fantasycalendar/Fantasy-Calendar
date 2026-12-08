@@ -31,7 +31,7 @@ class LeapDaysCollapsible extends CollapsibleComponent {
     }
 
     changeHandlers = {
-        "leap_days": this.sanitizeLeapDayIntervals
+        "leap_days": this.leapDaysChanged
     }
 
     validators = {
@@ -42,8 +42,7 @@ class LeapDaysCollapsible extends CollapsibleComponent {
     reordering = false;
 
     loaded() {
-        this.sanitizeLeapDayIntervals();
-        this.ensureWeekdayNamesHaveValues();
+        this.updateIntervalTexts();
     }
 
     reorderSortable(start, end) {
@@ -83,46 +82,84 @@ class LeapDaysCollapsible extends CollapsibleComponent {
         return this.timespans[leapDay.timespan].length;
     }
 
-    sanitizeLeapDayIntervals() {
-        for (let [index, leapDay] of this.leap_days.entries()) {
-            let { interval } = leapDay;
+    // Runs on every change to leap_days, including when the section loads.
+    // Anything rewritten here is sent back to the store, so only leap days the
+    // user just changed are tidied up; otherwise loading would look like an
+    // unsaved edit (and on a linked calendar, a structure change).
+    leapDaysChanged() {
+        for (let leapDay of this.leap_days) {
+            const stored = this.storedLeapDay(leapDay);
 
-            let invalid = this.interval_wide_regex.test(interval);
-            if (invalid || interval.endsWith(",")) {
+            if (leapDay.interval !== stored?.interval) {
+                this.sortLeapDayInterval(leapDay);
+            }
+
+            if (leapDay.adds_week_day && !stored?.adds_week_day && !leapDay.week_day) {
+                leapDay.week_day = leapDay.name + " week day";
+            }
+        }
+
+        this.updateIntervalTexts();
+    }
+
+    storedLeapDay(leapDay) {
+        if (leapDay._id === undefined) {
+            return undefined;
+        }
+
+        return (this.$store.calendar.static_data.year_data.leap_days ?? [])
+            .find(stored => stored._id === leapDay._id);
+    }
+
+    isSortableInterval(interval) {
+        return !this.interval_wide_regex.test(interval) && !interval.endsWith(",");
+    }
+
+    updateIntervalTexts() {
+        for (let [index, leapDay] of this.leap_days.entries()) {
+            if (!this.isSortableInterval(leapDay.interval)) {
                 continue;
             }
-
-            let values = interval.split(',');
-
-            let unsorted = [];
-
-            for (let value of values) {
-                let match = value.match(this.interval_numbers_regex);
-                if(match) {
-                    unsorted.push(Number(match[0]));
-                }
-            }
-
-            let sorted = unsorted.slice(0).sort((a, b) => {
-                if (a < b) return -1;
-                if (a > b) return 1;
-                return 0;
-            }).reverse();
-
-            let result = [];
-
-            for (let value of sorted) {
-                let index = unsorted.indexOf(value);
-                result.push(values[index]);
-            }
-
-            leapDay.interval = result.join(',');
 
             let texts = this.getLeapDayIntervalText(leapDay);
 
             this.interval_main_texts[index] = texts.shift();
             this.interval_subtexts[index] = texts;
         }
+    }
+
+    sortLeapDayInterval(leapDay) {
+        let { interval } = leapDay;
+
+        if (!this.isSortableInterval(interval)) {
+            return;
+        }
+
+        let values = interval.split(',');
+
+        let unsorted = [];
+
+        for (let value of values) {
+            let match = value.match(this.interval_numbers_regex);
+            if(match) {
+                unsorted.push(Number(match[0]));
+            }
+        }
+
+        let sorted = unsorted.slice(0).sort((a, b) => {
+            if (a < b) return -1;
+            if (a > b) return 1;
+            return 0;
+        }).reverse();
+
+        let result = [];
+
+        for (let value of sorted) {
+            let index = unsorted.indexOf(value);
+            result.push(values[index]);
+        }
+
+        leapDay.interval = result.join(',');
     }
 
     validateLeapDayIntervals() {
@@ -278,12 +315,6 @@ class LeapDaysCollapsible extends CollapsibleComponent {
         }
 
         return text;
-    }
-
-    ensureWeekdayNamesHaveValues() {
-        for (let [index, leapDay] of this.leap_days.entries()) {
-            leapDay.week_day = leapDay.week_day || leapDay.name + " week day";
-        }
     }
 }
 
