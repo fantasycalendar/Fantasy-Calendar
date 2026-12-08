@@ -118,11 +118,8 @@ export default (calendar_structure) => ({
                     store.last_dynamic_change = this.new_dynamic_change
                     return get_dynamic_data(store.hash)
                         .then((result) => {
-                            this.$dispatch("calendar-updated", {
-                                calendar: {
-                                    dynamic_data: result.data.dynamic_data
-                                }
-                            });
+                            store.apply_server_dynamic_data(result.data.dynamic_data);
+                            this.$dispatch("dynamic-data-synced");
                         });
                 }
             }).catch(() => {}).finally(() => {

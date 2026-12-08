@@ -65,6 +65,12 @@ export default () => ({
         this.has_changes = !_.isEqual(this.prev_calendar_data, newData);
     },
 
+    // The store's date was just loaded from the server, so it counts as saved.
+    dynamicDataSynced() {
+        this.prev_calendar_data.dynamic_data = _.cloneDeep(this.$store.calendar.dynamic_data);
+        this.calendarUpdated();
+    },
+
     leaving_allowed: false,
 
     // For when the page navigates away on purpose, e.g. after deleting the calendar.

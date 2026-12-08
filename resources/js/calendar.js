@@ -106,6 +106,15 @@ export default class Calendar {
         this.debounced_update(_.merge(this.storedChanges, incomingChanges));
     }
 
+    // A date that changed on the server (e.g. pushed down from a parent
+    // calendar). Applied immediately, after any pending edits.
+    apply_server_dynamic_data(dynamic_data) {
+        if (this.debounced_update) {
+            this.debounced_update.flush();
+        }
+        this.update({ dynamic_data });
+    }
+
     update(incomingChanges, { replace = false } = {}) {
 
         this.storedChanges = {};

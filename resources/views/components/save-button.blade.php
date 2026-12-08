@@ -8,6 +8,7 @@
         @events-changed.window="calendarUpdated"
         @beforeunload.window="confirmLeave"
         @allow-leaving.window="allowLeaving"
+        @dynamic-data-synced.window="dynamicDataSynced"
         type="button"
         :disabled="disabled"
         x-text="text"
