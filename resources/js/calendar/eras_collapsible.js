@@ -122,6 +122,11 @@ class ErasCollapsible extends CollapsibleComponent {
     validateEraDate() {
         let errors = [];
         for (let [index, era] of this.eras.entries()) {
+            // An era keeps the index of its month, which may since have been deleted.
+            if (this.months?.length && this.months[era.date.timespan] === undefined) {
+                errors.push({ path: `eras.${index}.date.timespan`, message: `Era "${era.name}" doesn't have a valid month.` });
+                continue;
+            }
             let does_month_appear = this.$store.calendar.does_timespan_appear(era.date.year, era.date.timespan);
             if (!does_month_appear.result) {
                 if (does_month_appear.reason === "era ended") {

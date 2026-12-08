@@ -35,7 +35,8 @@ class LeapDaysCollapsible extends CollapsibleComponent {
     }
 
     validators = {
-        "leap_days": this.validateLeapDayIntervals
+        "leap_days": this.validateLeapDayIntervals,
+        "timespans": this.validateLeapDayMonths
     };
 
     draggableRef = "leap-days-sortable";
@@ -79,7 +80,18 @@ class LeapDaysCollapsible extends CollapsibleComponent {
     }
 
     getLeapdayValidDays(leapDay) {
-        return this.timespans[leapDay.timespan].length;
+        return this.timespans[leapDay.timespan]?.length ?? 0;
+    }
+
+    // A leap day keeps the index of its month, which may since have been deleted.
+    validateLeapDayMonths() {
+        return this.leap_days
+            .map((leapDay, index) => ({ leapDay, index }))
+            .filter(({ leapDay }) => this.timespans[leapDay.timespan] === undefined)
+            .map(({ leapDay, index }) => ({
+                path: `leap_days.${index}.timespan`,
+                message: `Leap day "${leapDay.name}" is now on a non-existent month!`
+            }));
     }
 
     // Runs on every change to leap_days, including when the section loads.
@@ -219,6 +231,10 @@ class LeapDaysCollapsible extends CollapsibleComponent {
     getLeapDayIntervalText(leapDay) {
         if (!this.is_valid) {
             return ["Error detected"];
+        }
+
+        if (this.timespans[leapDay.timespan] === undefined) {
+            return [];
         }
 
         let values = leapDay.interval.split(',').reverse();
