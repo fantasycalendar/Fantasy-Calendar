@@ -6,6 +6,7 @@ const ajax = vi.hoisted(() => ({
     update_all: vi.fn(() => Promise.resolve()),
     update_dynamic: vi.fn(() => Promise.resolve()),
     update_name: vi.fn(() => Promise.resolve()),
+    SaveCancelled: class SaveCancelled extends Error {},
 }));
 vi.mock('../calendar/calendar_ajax_functions.js', () => ajax);
 vi.mock('../calendar/page_functions', () => ({ notify: vi.fn() }));

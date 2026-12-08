@@ -55,18 +55,24 @@ export function _update_dynamic(calendar_hash) {
 
 export const update_dynamic = _.debounce(update_view_dynamic, 300);
 
+// Thrown when a save is called off before anything was sent, so callers
+// don't mistake it for a successful save.
+export class SaveCancelled extends Error {}
+
 export async function update_all() {
     let store = calendarStore();
 
     let lastChange = await check_last_change(store.hash);
 
-    if (!lastChange) return;
+    if (!lastChange) {
+        throw new SaveCancelled();
+    }
 
     let new_static_change = new Date(lastChange.data.last_static_change)
 
     if (new_static_change > store.last_static_change) {
         if (!confirm('The calendar was updated before you saved. Do you want to override your last changes?')) {
-            return;
+            throw new SaveCancelled();
         }
         store.last_static_change = new_static_change;
     }

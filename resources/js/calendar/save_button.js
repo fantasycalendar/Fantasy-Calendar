@@ -1,4 +1,4 @@
-import { _update_dynamic, update_all, update_dynamic, update_name } from "./calendar_ajax_functions.js";
+import { _update_dynamic, SaveCancelled, update_all, update_dynamic, update_name } from "./calendar_ajax_functions.js";
 import { notify } from "./page_functions";
 import _ from "lodash";
 
@@ -134,20 +134,26 @@ export default () => ({
 
         this.save_status = "saving";
 
-        updateMethod(...updateParams)
+        return updateMethod(...updateParams)
             .then(() => {
                 this.save_status = "success";
                 notify("Successfully saved calendar!", "success");
             })
             .catch((error) => {
+                if (error instanceof SaveCancelled) {
+                    this.save_status = "";
+                    return;
+                }
                 this.save_status = "error";
                 notify(error);
             })
             .finally(() => {
-                this.timeout = setTimeout(() => this.save_status = "", 4000);
-                if (this.save_status !== "error") {
+                if (this.save_status === "success") {
                     this.has_changes = false;
                     this.prev_calendar_data = this.cloneCalendarData(this.$store.calendar);
+                }
+                if (this.save_status) {
+                    this.timeout = setTimeout(() => this.save_status = "", 4000);
                 }
             })
     }
