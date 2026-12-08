@@ -487,8 +487,13 @@ export default class Calendar {
         this.set_selected_date({ month: this.preview_date.timespan - 1, follow: follow ?? this.preview_date.follow });
     };
 
+    // Years step through get_adjusted_date, which skips year 0 on calendars
+    // that don't have one; display year 1 - 1 = 0 would be year 1 again.
     decrement_selected_year(follow) {
-        this.set_selected_date({ year: this.preview_date.year - 1, follow: follow ?? this.preview_date.follow });
+        this.set_selected_date({
+            ...this.get_adjusted_date(this.preview_date, { years: -1 }),
+            follow: follow ?? this.preview_date.follow
+        });
     };
 
     increment_selected_day(follow) {
@@ -500,7 +505,10 @@ export default class Calendar {
     };
 
     increment_selected_year(follow) {
-        this.set_selected_date({ year: this.preview_date.year + 1, follow: follow ?? this.preview_date.follow });
+        this.set_selected_date({
+            ...this.get_adjusted_date(this.preview_date, { years: 1 }),
+            follow: follow ?? this.preview_date.follow
+        });
     };
 
     set_current_minute(minute) {
@@ -544,7 +552,7 @@ export default class Calendar {
     };
 
     decrement_current_year() {
-        this.set_current_date({ year: this.dynamic_data.year - 1 });
+        this.adjust_current_date({ years: -1 });
     };
 
     increment_current_minute() {
@@ -564,7 +572,7 @@ export default class Calendar {
     };
 
     increment_current_year() {
-        this.set_current_date({ year: this.dynamic_data.year + 1 });
+        this.adjust_current_date({ years: 1 });
     };
 
     adjust_current_date({ years = 0, months = 0, days = 0, hours = 0, minutes = 0 } = {}) {
