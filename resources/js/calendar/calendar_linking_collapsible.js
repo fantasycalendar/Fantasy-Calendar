@@ -1,7 +1,7 @@
 import axios from "axios";
 import CollapsibleComponent from "./collapsible_component";
 import { _update_dynamic } from "./calendar_ajax_functions";
-import { evaluate_calendar_start } from "./calendar_functions";
+import { convert_year, evaluate_calendar_start } from "./calendar_functions";
 import { notify } from "./page_functions";
 import swal from "sweetalert2";
 
@@ -102,16 +102,20 @@ class CalendarLinkingCollapsible extends CollapsibleComponent {
             && !calendar.advancement_enabled;
     }
 
+    // The date selector works in internal years (it shows display years) and
+    // its days start at 1. New links default to the start of the current year.
     getRelativeStartDate(calendar) {
+        const store = this.$store.calendar;
+
         return (calendar.parent_link_date && calendar.parent_link_date.length === 3)
             ? {
                 year: Number(calendar.parent_link_date[0]),
                 timespan: Number(calendar.parent_link_date[1]),
                 day: Number(calendar.parent_link_date[2]),
             } : {
-                year: this.$store.calendar.dynamic_data.year,
+                year: convert_year(store.static_data, store.dynamic_data.year),
                 timespan: 0,
-                day: 0,
+                day: 1,
             };
     }
 
