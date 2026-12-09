@@ -61,23 +61,23 @@ export default (calendar_structure) => ({
 
         bind_calendar_events();
 
-        if (store.has_parent) {
+        // Every calendar's date can change elsewhere (the owner, real-time
+        // advancement, a parent calendar), so the view page always polls.
+        this.last_mouse_move = Date.now();
+        this.poll_timer = setTimeout(this.check_dates.bind(this), 5000);
+        this.instapoll = false;
+
+        window.addEventListener('focus', () => {
+            this.check_dates();
+        });
+
+        registerMousemoveCallback('view_update', () => {
             this.last_mouse_move = Date.now();
-            this.poll_timer = setTimeout(this.check_dates.bind(this), 5000);
-            this.instapoll = false;
-
-            window.addEventListener('focus', () => {
+            if (this.instapoll) {
+                this.instapoll = false;
                 this.check_dates();
-            });
-
-            registerMousemoveCallback('view_update', () => {
-                this.last_mouse_move = Date.now();
-                if (this.instapoll) {
-                    this.instapoll = false;
-                    this.check_dates();
-                }
-            })
-        }
+            }
+        })
 
         this.evaluate_queryString();
 
