@@ -16,6 +16,10 @@ class WeatherCollapsible extends CollapsibleComponent {
         "weather": "static_data.seasons.global_settings"
     };
 
+    reseed() {
+        this.weather.seed = Math.abs(Math.random().toString().substr(7) | 0);
+    }
+
 }
 
 export default () => new WeatherCollapsible();

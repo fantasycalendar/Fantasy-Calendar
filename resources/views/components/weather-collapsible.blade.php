@@ -51,7 +51,7 @@
             <div class='flex input-group'>
                 <input type='number' id='seasons_seed' class='form-control' x-model.number='weather.seed'/>
                 <div class="input-group-append">
-                    <button type="button" class='btn btn-primary' id='reseed_seasons'><i class="fa fa-redo"></i></button>
+                    <button type="button" class='btn btn-primary' id='reseed_seasons' @click="reseed"><i class="fa fa-redo"></i></button>
                 </div>
             </div>
         </div>
