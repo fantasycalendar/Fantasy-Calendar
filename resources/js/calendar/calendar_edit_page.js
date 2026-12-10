@@ -38,6 +38,7 @@ export default (calendar_structure) => ({
                 advancement_rate: calendar_structure.advancement_rate,
                 advancement_rate_unit: calendar_structure.advancement_rate_unit,
                 advancement_webhook_url: calendar_structure.advancement_webhook_url,
+                advancement_webhook_format: calendar_structure.advancement_webhook_format,
                 advancement_timezone: calendar_structure.advancement_timezone
             },
             evaluated_static_data: {},

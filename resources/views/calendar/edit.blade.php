@@ -28,6 +28,7 @@
 					advancement_rate: @js($calendar->advancement_rate ?? 1),
 					advancement_rate_unit: @js($calendar->advancement_rate_unit ?? "minutes"),
 					advancement_webhook_url: @js($calendar->advancement_webhook_url),
+					advancement_webhook_format: @js($calendar->advancement_webhook_format),
 					advancement_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
 				}
 			}
