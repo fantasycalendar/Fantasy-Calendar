@@ -48,6 +48,41 @@ describe('CalendarPresets', () => {
         expect(detail.calendar['static_data.year_data']).toBeDefined();
     });
 
+    it('replaces the calendar with a random one, without touching the current calendar', async () => {
+        const component = makeComponent();
+        const before = structuredClone(component.$store.calendar.static_data);
+        swal.fire.mockResolvedValue({ value: true });
+
+        component.fetch_preset(-1, 'Random Calendar');
+        await vi.waitFor(() => expect(component.$dispatch).toHaveBeenCalled());
+
+        const [name, detail] = component.$dispatch.mock.calls[0];
+        expect(name).toBe('calendar-updating');
+        expect(detail.replace).toBe(true);
+        expect(detail.calendar.calendar_name).toBe('Random Calendar');
+        expect(detail.calendar['static_data.year_data'].timespans.length).toBeGreaterThanOrEqual(6);
+        expect(component.$store.calendar.static_data).toEqual(before);
+    });
+
+    it('builds the random calendar from a blank one, not the current calendar', async () => {
+        const component = makeComponent();
+        const store_data = component.$store.calendar.static_data;
+        store_data.eras = [{ name: 'Anno Domini', settings: { event_category_id: 609 }, date: { year: 1, timespan: 0, day: 1 } }];
+        store_data.seasons.global_settings.color_enabled = true;
+        store_data.seasons.global_settings.enable_weather = true;
+        store_data.seasons.locations = [{ name: 'Somewhere', seasons: [] }];
+        swal.fire.mockResolvedValue({ value: true });
+
+        component.fetch_preset(-1, 'Random Calendar');
+        await vi.waitFor(() => expect(component.$dispatch).toHaveBeenCalled());
+
+        const calendar = component.$dispatch.mock.calls[0][1].calendar;
+        expect(calendar['static_data.eras']).toEqual([]);
+        expect(calendar['static_data.seasons'].locations).toEqual([]);
+        expect(calendar['static_data.seasons'].global_settings.color_enabled).toBeFalsy();
+        expect(calendar['static_data.seasons'].global_settings.enable_weather).toBe(false);
+    });
+
     it('replaces the calendar when importing JSON', async () => {
         const component = makeComponent();
         const json = JSON.stringify({

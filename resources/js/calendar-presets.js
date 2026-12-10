@@ -2,7 +2,7 @@ import RandomCalendar from './random-calendar.js';
 import { get_preset_data } from './calendar/calendar_ajax_functions.js';
 import { convert_year, clone, evaluate_calendar_start } from './calendar/calendar_functions.js';
 import { notify } from './calendar/page_functions.js';
-import { parse_json } from './calendar/preset_parsers.js';
+import { blank_static_data, parse_json } from './calendar/preset_parsers.js';
 import swal from 'sweetalert2';
 import axios from 'axios';
 
@@ -227,7 +227,7 @@ export default () => ({
                                 replace: true,
                                 calendar: buildCalendarUpdate(
                                     "Random Calendar",
-                                    RandomCalendar.randomize(this.$store.calendar.static_data),
+                                    new RandomCalendar().randomize(blank_static_data()),
                                     {
                                         "year": 1,
                                         "timespan": 0,

@@ -1,6 +1,67 @@
 import { get_moon_granularity, convert_year, clone, evaluate_calendar_start, slugify } from "./calendar_functions";
 import { condition_mapping, preset_data } from "./calendar_variables";
 
+// An empty calendar: what imports and the random calendar are built on.
+export function blank_static_data() {
+    return {
+        "year_data": {
+            "first_day": 1,
+            "overflow": true,
+            "global_week": [],
+            "timespans": [],
+            "leap_days": []
+        },
+        "moons": [],
+        "clock": {
+            "enabled": false,
+            "render": false,
+            "hours": 24,
+            "minutes": 60,
+            "offset": 0,
+            "crowding": 0,
+        },
+        "seasons": {
+            "data": [],
+            "locations": [],
+            "global_settings": {
+                "season_offset": 0,
+                "weather_offset": 0,
+                "seed": Math.abs(Math.random().toString().substr(7) | 0),
+                "temp_sys": "metric",
+                "wind_sys": "metric",
+                "cinematic": false,
+                "enable_weather": false,
+                "periodic_seasons": false
+            }
+        },
+        "eras": [],
+        "settings": {
+            "layout": "grid",
+            "show_current_month": false,
+            "add_month_number": false,
+            "add_year_day_number": false,
+            "allow_view": true,
+            "only_backwards": true,
+            "only_reveal_today": false,
+            "hide_moons": false,
+            "hide_clock": false,
+            "hide_events": false,
+            "hide_eras": false,
+            "hide_all_weather": false,
+            "hide_future_weather": false,
+            "hide_weather_temp": false,
+            "hide_wind_velocity": false,
+            "hide_weekdays": false,
+            "default_category": -1,
+            "comments": false
+        },
+        "cycles": {
+            "format": "",
+            "data": []
+        }
+    };
+}
+
 export function parse_json(json) {
 
     try {
@@ -18,64 +79,7 @@ export function parse_json(json) {
             'location': 'Equatorial'
         };
 
-        var static_data = {
-            "year_data": {
-                "first_day": 1,
-                "overflow": true,
-                "global_week": [],
-                "timespans": [],
-                "leap_days": []
-            },
-            "moons": [],
-            "clock": {
-                "enabled": false,
-                "render": false,
-                "hours": 24,
-                "minutes": 60,
-                "offset": 0,
-                "crowding": 0,
-            },
-            "seasons": {
-                "data": [],
-                "locations": [],
-                "global_settings": {
-                    "season_offset": 0,
-                    "weather_offset": 0,
-                    "seed": Math.abs(Math.random().toString().substr(7) | 0),
-                    "temp_sys": "metric",
-                    "wind_sys": "metric",
-                    "cinematic": false,
-                    "enable_weather": false,
-                    "periodic_seasons": false
-                }
-            },
-            "eras": [],
-            "settings": {
-                "layout": "grid",
-                "show_current_month": false,
-                "add_month_number": false,
-                "add_year_day_number": false,
-                "allow_view": true,
-                "only_backwards": true,
-                "only_reveal_today": false,
-                "hide_moons": false,
-                "hide_clock": false,
-                "hide_events": false,
-                "hide_eras": false,
-                "hide_all_weather": false,
-                "hide_future_weather": false,
-                "hide_weather_temp": false,
-                "hide_wind_velocity": false,
-                "hide_weekdays": false,
-                "default_category": -1,
-                "comments": false
-            },
-            "cycles": {
-                "format": "",
-                "data": []
-            }
-        };
-
+        var static_data = blank_static_data();
 
         if (calendar.dynamic_data !== undefined) {
             var source = '2.0';
