@@ -202,7 +202,7 @@ export default (calendar_structure) => ({
             if (valid_preview_date(year, month, day) || store.perms.player_at_least('co-owner')) {
                 this.$nextTick(() => {
                     store.set_selected_date({
-                        year, month, day
+                        year, month, day, follow: false
                     });
                 });
             }
