@@ -29,6 +29,17 @@ class MoonsCollapsible extends CollapsibleComponent {
         "moons": this.moonChanged
     }
 
+    validators = {
+        "moons": this.validateMoons
+    }
+
+    validateMoons() {
+        return this.moons
+            .map((moon, index) => ({ index, message: this.getCustomCycleErrorMsg(moon) }))
+            .filter(({ message }) => message)
+            .map(({ index, message }) => ({ path: `moons.${index}.custom_cycle`, message }));
+    }
+
     moonChanged(newMoons) {
         for(let moon of newMoons){
             if(moon.custom_phase) {

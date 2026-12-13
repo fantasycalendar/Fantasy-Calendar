@@ -107,9 +107,9 @@
                     </div>
 
                     <div class='italic text-xs my-1'
-                        :class="{ 'invalid': !!getCustomCycleErrorMsg(moon) }"
+                        :class="{ 'invalid text-red-600 dark:text-red-400': !!getCustomCycleErrorMsg(moon) }"
                         :error_msg="getCustomCycleErrorMsg(moon)"
-                        x-text="getCustomCycleMessage(moon)">
+                        x-text="getCustomCycleErrorMsg(moon) || getCustomCycleMessage(moon)">
                     </div>
                 </div>
 
