@@ -40,7 +40,7 @@
                 {{ Arr::get($calendar->static_data, 'clock.hours') }}
             @else
             <div class='input-group-prepend'>
-                <button type='button' class='btn btn-sm btn-danger' @click="clock.hours = Math.max(0, clock.hours - 1)">
+                <button type='button' class='btn btn-sm btn-danger' @click="clock.hours = Math.max(1, clock.hours - 1)">
                     <i class="fa fa-minus"></i>
                 </button>
             </div>

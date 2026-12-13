@@ -20,11 +20,34 @@ class ClockCollapsible extends CollapsibleComponent {
         "clock": "static_data.clock"
     }
 
+    validators = {
+        "clock": this.validateClock
+    }
+
     loaded() {
         // Sync the transition tracker to the loaded state so the render
         // coupling only fires on a real user-driven enable, not on load of an
         // already-enabled clock.
         this._was_enabled = !!this.clock.enabled;
+    }
+
+    // Time maths divides by both, so an enabled clock needs at least one of each.
+    validateClock() {
+        if (!this.clock.enabled) {
+            return [];
+        }
+
+        let errors = [];
+
+        if (!(Number(this.clock.hours) > 0)) {
+            errors.push({ path: 'clock.hours', message: 'If the clock is enabled, you need to have more than 0 hours per day.' });
+        }
+
+        if (!(Number(this.clock.minutes) > 0)) {
+            errors.push({ path: 'clock.minutes', message: 'If the clock is enabled, you need to have more than 0 minutes per hour.' });
+        }
+
+        return errors;
     }
 
     changed(current, previous) {
