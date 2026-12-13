@@ -118,9 +118,15 @@
         <strong class="mb-0.5">Advanced Settings:</strong>
 
         <div>
-            <x-alpine.check-input id="settings_year_zero_exists" x-model="settings.year_zero_exists">
-                Year zero exists
-            </x-alpine.check-input>
+            @if(request()->is('calendars/*/edit') && $calendar->isLinked())
+                <x-alpine.check-input id="settings_year_zero_exists" x-model="settings.year_zero_exists" disabledWhen="true">
+                    Year zero exists
+                </x-alpine.check-input>
+            @else
+                <x-alpine.check-input id="settings_year_zero_exists" x-model="settings.year_zero_exists">
+                    Year zero exists
+                </x-alpine.check-input>
+            @endif
         </div>
     </div>
 

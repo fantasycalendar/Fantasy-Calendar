@@ -339,6 +339,10 @@ class Calendar extends Model
             return true;
         }
 
+        if (Arr::get($this->static_data, 'settings.year_zero_exists') != Arr::get($static_data, 'settings.year_zero_exists')) {
+            return true;
+        }
+
         if ($this->withoutSyntheticIds(Arr::get($this->static_data, 'year_data')) != $this->withoutSyntheticIds(Arr::get($static_data, 'year_data'))) {
             return true;
         }
