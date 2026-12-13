@@ -141,6 +141,37 @@ class ErasCollapsible extends CollapsibleComponent {
                 errors.push({ path: `eras.${index}.date.timespan`, message: `The date the era "${era.name}" is meant to start on doesn't exist on year ${era.date.year} due to another era ending the year prematurely.` });
             }
         }
+        return errors.concat(this.validateEraOrder());
+    }
+
+    // Neighbouring eras (by date, ignoring the starting era) can't start on the
+    // same date, and can't both end the same year. Sorted here because
+    // validation runs before the change handler re-sorts the list.
+    validateEraOrder() {
+        const by_date = (a, b) => (a.date.year - b.date.year)
+            || (a.date.timespan - b.date.timespan)
+            || (a.date.day - b.date.day);
+
+        const eras = this.eras
+            .map((era, index) => ({ era, index }))
+            .filter(({ era }) => !era.settings.starting_era)
+            .sort((a, b) => by_date(a.era, b.era));
+
+        let errors = [];
+
+        for (let i = 0; i < eras.length - 1; i++) {
+            const { era: current } = eras[i];
+            const { era: next, index } = eras[i + 1];
+
+            if (current.settings.ends_year && next.settings.ends_year && Number(current.date.year) === Number(next.date.year)) {
+                errors.push({ path: `eras.${index}.date.year`, message: `Eras "${current.name}" and "${next.name}" cannot both end the same year` });
+            }
+
+            if (by_date(current, next) === 0) {
+                errors.push({ path: `eras.${index}.date.day`, message: `Eras "${current.name}" and "${next.name}" cannot share a date` });
+            }
+        }
+
         return errors;
     }
 }
