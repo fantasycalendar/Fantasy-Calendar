@@ -52,9 +52,12 @@
 
                     <input class="form-control" type="text" x-model="weekdays[index]">
 
-                    <button class="btn btn-danger w-10" @click="deleting = index">
-                        <i class="fa fa-trash text-lg"></i>
-                    </button>
+                    <span :title="weekdays.length <= 1 ? 'You can\'t delete the last weekday' : null">
+                        <button class="btn btn-danger w-10 disabled:cursor-not-allowed" @click="deleting = index"
+                            :disabled="weekdays.length <= 1">
+                            <i class="fa fa-trash text-lg"></i>
+                        </button>
+                    </span>
                 </div>
 
                 <div x-show="deleting === index" class="flex items-center w-full gap-x-2.5" x-cloak>

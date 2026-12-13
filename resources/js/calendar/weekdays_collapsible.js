@@ -52,8 +52,22 @@ class WeekdaysCollapsible extends CollapsibleComponent {
     }
 
     removeWeekday(index) {
+        // A calendar needs at least one weekday.
+        if (this.weekdays.length <= 1) {
+            return;
+        }
+
         this.weekdays.splice(index, 1);
         this.deleting = -1;
+
+        // first_day is 1-based: keep it on the same weekday when an earlier one
+        // goes, otherwise on the same position within the shorter week.
+        if (this.first_day) {
+            if (index < this.first_day - 1) {
+                this.first_day--;
+            }
+            this.first_day = Math.min(this.first_day, this.weekdays.length);
+        }
     }
 
     reorderSortable(start, end) {

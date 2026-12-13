@@ -1,4 +1,4 @@
-@props(['deleteFunction' => null, 'highlightRowWhen' => null, 'itemKey' => 'index', 'startExpanded' => false])
+@props(['deleteFunction' => null, 'deleteDisabledWhen' => null, 'deleteDisabledReason' => null, 'highlightRowWhen' => null, 'itemKey' => 'index', 'startExpanded' => false])
 
 {{-- Used inside a collapsible's x-for; expects `index`, `deleting` and `reordering` in scope. --}}
 
@@ -32,8 +32,17 @@
             {{ $inputs }}
         </div>
 
-        <div>
-            <button type="button" class="text-gray-900/50 dark:text-white/50 hover:text-red-500 hover:dark:text-red-600 cursor-pointer bg-transparent border-0 p-0" aria-label="Delete" @click="deleting = index" x-show="!reordering || (typeof alwaysReordering !== 'undefined' && alwaysReordering)">
+        {{-- The title sits on the wrapper: disabled buttons don't show tooltips in every browser. --}}
+        <div
+            @if($deleteDisabledWhen)
+                :title="({{ $deleteDisabledWhen }}) ? @js($deleteDisabledReason) : null"
+            @endif
+        >
+            <button type="button" class="text-gray-900/50 dark:text-white/50 hover:text-red-500 hover:dark:text-red-600 cursor-pointer bg-transparent border-0 p-0 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-900/50 disabled:hover:dark:text-white/50" aria-label="Delete" @click="deleting = index" x-show="!reordering || (typeof alwaysReordering !== 'undefined' && alwaysReordering)"
+                @if($deleteDisabledWhen)
+                    :disabled="{{ $deleteDisabledWhen }}"
+                @endif
+            >
                 <i class="fa fa-trash text-lg"></i>
             </button>
         </div>

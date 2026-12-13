@@ -60,6 +60,11 @@ class MonthsCollapsible extends CollapsibleComponent {
     }
 
     removeMonth(index){
+        // A calendar needs at least one month.
+        if (this.months.length <= 1) {
+            return;
+        }
+
         this.months.splice(index, 1);
         this.deleting = -1;
     }

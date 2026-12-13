@@ -76,6 +76,8 @@
                 item-key="month._id"
                 highlight-row-when="month.type == 'intercalary'"
                 delete-function="removeMonth(index)"
+                delete-disabled-when="months.length <= 1"
+                delete-disabled-reason="You can't delete the last month"
                 >
                 <x-slot:inputs>
                     <input x-model.debounce.1000="month.name" type='text' class='flex-grow-1 w-auto form-control pr-0' placeholder='Month name'/>
