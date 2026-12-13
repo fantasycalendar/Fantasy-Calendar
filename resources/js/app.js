@@ -82,6 +82,7 @@ import Calendar from "./calendar.js";
 Alpine.store("calendar", new Calendar());
 
 import CalendarPresets from './calendar-presets.js';
+import CalendarNameInput from './calendar/calendar_name_input.js';
 import CalendarRenderer from './calendar-renderer.js';
 import CalendarHTMLEditor from './calendar-html-editor.js';
 import CalendarLayouts from './calendar-layouts.js';
@@ -92,6 +93,7 @@ import CalendarYearHeader from './calendar-year-header.js';
 import CalendarGridDay from './calendar-grid-day.js';
 
 Alpine.data('CalendarPresets', CalendarPresets);
+Alpine.data('CalendarNameInput', CalendarNameInput);
 Alpine.data('CalendarRenderer', CalendarRenderer);
 Alpine.data('CalendarHTMLEditor', CalendarHTMLEditor);
 Alpine.data('CalendarLayouts', CalendarLayouts);

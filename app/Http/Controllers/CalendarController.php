@@ -81,6 +81,8 @@ class CalendarController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['name' => 'required|string']);
+
         $hash = md5(request('calendar_name') . request('dynamic_data') . request('static_data') . (auth()->user()->id) . date("D M d, Y G:i") . Str::random(10));
 
         $static_data = json_decode(request('static_data'), true);
@@ -225,6 +227,7 @@ class CalendarController extends Controller
             return response()->json(['message' => "You can't advance this calendar's date."], 403);
         }
 
+        $request->validate(['name' => 'sometimes|required|string']);
 
         $update_data = $request->only(['name', 'dynamic_data', 'static_data', 'parent_hash', 'parent_link_date', 'parent_offset', 'event_categories', 'events', 'advancement']);
         $categoryids = [];
