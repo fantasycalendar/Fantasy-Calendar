@@ -73,7 +73,7 @@ jobs:
           webhook: ${{ secrets.DISCORD_FC_BETA_WEBHOOK }}
           description: 'Beta deployment unit tests failed'
           username: "Github"
-          avatar_url: "https://beta.fantasy-calendar.com//resources/header_logo.png"
+          avatar_url: "https://beta.fantasy-calendar.com/images/header_logo.png"
           title: "Deploy failure"
           color: 0xdc2626
           nodetail: true
@@ -97,6 +97,6 @@ jobs:
           webhook: ${{ secrets.DISCORD_FC_BETA_WEBHOOK }}
           description: 'FC branch ${{ steps.extract_branch.outputs.branch }} deployed to beta'
           username: "Github"
-          avatar_url: "https://beta.fantasy-calendar.com//resources/header_logo.png"
+          avatar_url: "https://beta.fantasy-calendar.com/images/header_logo.png"
           title: "Deploy success"
           nodetail: true

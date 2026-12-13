@@ -15,7 +15,6 @@ use App\Jobs\SaveEventCategories;
 use App\Jobs\SaveCalendarEvents;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CalendarController extends Controller
@@ -144,7 +143,7 @@ class CalendarController extends Controller
     {
         if (Gate::denies('view-image', $calendar)) {
             return response()->stream(function () use ($ext, $calendar) {
-                echo Storage::disk(config('filesystems.assets'))->get('resources/discord/premium-warning.png');
+                echo file_get_contents(public_path('images/discord/premium-warning.png'));
             }, 200, [
                 'Content-Disposition' => 'inline; filename="' . Str::slug(Str::ascii($calendar->name)) . '_' . Str::slug(Str::ascii($calendar->current_date)) . '.' . $ext . '"',
                 'Content-Type' => 'image/' . $ext,

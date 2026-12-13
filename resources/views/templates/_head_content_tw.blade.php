@@ -10,7 +10,7 @@
     <meta property="og:title" content="{{ $calendar->name ?? $title ?? "Fantasy Calendar" }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->full() }}">
-    <meta property="og:image" content="{{ Vite::asset('resources/images/logo_discord.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/logo_discord.jpg') }}">
     <meta property="og:description" content="Level up your narrative - Track time in your homebrew or pre-made campaign world with the Internet's best fantasy world calendaring tool!">
 
     <title>

@@ -102,7 +102,7 @@ custom:
     # A simple configuration for copying static assets
     - bucketNameKey: AssetsOutputKey
       localDir: public # required
-      deleteRemoved: true
+      deleteRemoved: false
 
 package:
   exclude:

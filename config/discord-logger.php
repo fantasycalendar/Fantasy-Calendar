@@ -7,7 +7,7 @@ return [
      */
     'from'       => [
         'name'       => env('APP_NAME', 'Fantasy Calendar Logs'),
-        'avatar_url' => 'https://app.fantasy-calendar.com/resources/apple-touch-icon.png',
+        'avatar_url' => rtrim(env('ASSET_URL', env('APP_URL', 'https://app.fantasy-calendar.com')), '/') . '/images/apple-touch-icon.png',
     ],
 
     /**

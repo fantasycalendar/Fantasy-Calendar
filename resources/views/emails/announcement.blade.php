@@ -7,7 +7,7 @@ We are excited to announce that we've just released a vast update to Fantasy Cal
 
 But don't worry! All of your calendars are safe, events and all, as we've taken great care to preserve them just as they were in the old system.
 
-![Image showcasing the new 2.0 interface](https://app.fantasy-calendar.com/resources/whats-new-2-0.png)
+![Image showcasing the new 2.0 interface]({{ asset('images/email/whats-new-2-0.png') }})
 
 @component('mail::button', ['url' => URL::route('whats-new')])
 Check out what's new!
