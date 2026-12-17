@@ -15,10 +15,17 @@ vi.mock('quill', () => ({
         constructor() {
             this.root = { innerHTML: '' };
             this.handlers = {};
+            this.clipboard = { convert: ({ html }) => html };
             quills.push(this);
         }
         on(name, handler) {
             this.handlers[name] = handler;
+        }
+        getSemanticHTML() {
+            return this.root.innerHTML;
+        }
+        setContents(html) {
+            this.root.innerHTML = html;
         }
         type(html) {
             this.root.innerHTML = html;

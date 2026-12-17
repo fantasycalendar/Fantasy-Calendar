@@ -11,9 +11,16 @@ vi.mock('quill', () => ({
         constructor(element) {
             this.root = element;
             this.handlers = {};
+            this.clipboard = { convert: ({ html }) => html };
         }
         on(name, handler) {
             this.handlers[name] = handler;
+        }
+        setContents(html) {
+            if (this.root) this.root.innerHTML = html;
+        }
+        getSemanticHTML() {
+            return this.root?.innerHTML ?? '';
         }
     },
 }));

@@ -18,3 +18,33 @@ i.fa.slashed:after {
     left: -30%;
     transform: rotate(35deg);
 }
+
+// User-written rich text (event/era descriptions, comments). Tailwind's base
+// styles strip list markers and indentation, so put them back here.
+.rich-text {
+    ul,
+    ol {
+        padding-left: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    ul ul,
+    ol ul {
+        list-style: circle;
+    }
+
+    blockquote {
+        border-left: 3px solid currentColor;
+        opacity: 0.85;
+        padding-left: 0.75rem;
+        margin: 0 0 0.5rem;
+    }
+}

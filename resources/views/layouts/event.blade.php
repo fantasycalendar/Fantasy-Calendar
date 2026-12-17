@@ -27,7 +27,7 @@
                 </div>
 
                 <div class='row'>
-                    <div class="col-12" x-html='data.description'></div>
+                    <div class="col-12 rich-text" x-html='data.description'></div>
                 </div>
 
                 <div id='event_comment_mastercontainer' x-show="!era" class="row">
@@ -77,7 +77,7 @@
                                                 <button class='btn btn-sm btn-danger cancel_edit_comment_btn ml-2' @click='cancel_edit_comment(comment)' x-show='comment.editing'>Cancel</button>
                                             </div>
                                         </div>
-                                        <div class='event_comment_body' x-show="!comment.editing" x-html='comment.content'></div>
+                                        <div class='event_comment_body rich-text' x-show="!comment.editing" x-html='comment.content'></div>
 
                                         <div class="rounded border" x-show="comment.editing">
                                             <div :id="'comment-editor-'+comment.index"><div></div></div>
