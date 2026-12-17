@@ -15,11 +15,20 @@
 
 <input type='button' value='Add new cycle' class='btn btn-primary w-full' @click="addCycle">
 
+<div class="flex my-2" x-show="cycles.length > 1">
+    <button class="w-full btn btn-secondary" @click="reordering = true" x-show="!reordering">
+        <i class="fa fa-arrows-alt-v"></i> Change order
+    </button>
+    <button class="w-full btn btn-secondary" @click="reordering = false" x-show="reordering">
+        <i class="fa fa-check"></i> Done
+    </button>
+</div>
+
 <div class="sortable list-group my-2" x-ref="cycle-categories-sortable">
-    <template x-for="(cycle, index) in cycles" :key="index" x-ref="cycle-categories-sortable-template">
-        <x-sortable-item deleteFunction="removeCycle(index)">
+    <template x-for="(cycle, index) in cycles" :key="cycle._id ?? index" x-ref="cycle-categories-sortable-template">
+        <x-sortable-item item-key="cycle._id" deleteFunction="removeCycle(index)">
             <x-slot:inputs>
-                <div class="leading-loose" x-text="`Cycle ${index+1}`"></div>
+                <div class="leading-loose" x-text="`Cycle ${index+1} - uses &lcub;&lcub;${index+1}&rcub;&rcub;`"></div>
             </x-slot:inputs>
 
             <div class='flex flex-col mb-3'>

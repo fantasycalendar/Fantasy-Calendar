@@ -1,5 +1,12 @@
 import CollapsibleComponent from "./collapsible_component.js";
+import { notify } from "./page_functions.js";
 import swal from "sweetalert2";
+
+function conditionsUseCycles(conditions) {
+    return (conditions ?? []).some(condition => Array.isArray(condition[1])
+        ? conditionsUseCycles(condition[1])
+        : condition[0] === "Cycle");
+}
 
 class CyclesCollapsible extends CollapsibleComponent {
 
@@ -7,6 +14,8 @@ class CyclesCollapsible extends CollapsibleComponent {
 
     deleting = -1;
     reordering = false;
+
+    draggableRef = "cycle-categories-sortable";
 
     format = "";
     cycles = [];
@@ -36,6 +45,23 @@ class CyclesCollapsible extends CollapsibleComponent {
     removeCycle(index){
         this.cycles.splice(index, 1);
         this.deleting = -1;
+        this.warnAboutCycleConditions();
+    }
+
+    reorderSortable(start, end) {
+        const elem = this.cycles.splice(start, 1)[0];
+        this.cycles.splice(end, 0, elem);
+        this.warnAboutCycleConditions();
+    }
+
+    // Event "Cycle" conditions refer to cycles by position, and aren't updated
+    // when cycles move.
+    warnAboutCycleConditions() {
+        const events = this.$store.calendar.events ?? [];
+
+        if (events.some(event => conditionsUseCycles(event.data?.conditions))) {
+            notify("Some events use cycle conditions, which refer to cycles by their position. Check that they still point at the right cycle.", "warning");
+        }
     }
 
     setNumberOfCycleNames(cycle, newNameCount) {
