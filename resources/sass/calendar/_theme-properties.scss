@@ -40,6 +40,7 @@
     --action-bg-color: #e2e2e2;
     --action-icon-color: rgba(0, 0, 0, 0.7);
     --weather-tooltip-bg-color: white;
+    --day-data-bg-color: white;
     --input-disabled-color: #e9ecef;
     --input-border-color: #e9ecef;
     --handle-color: #{$bg-gray-800};
@@ -123,6 +124,7 @@ body.dark {
     --action-bg-color: rgba(166, 168, 179, 0.32);
     --action-icon-color: white;
     --weather-tooltip-bg-color: #{rgba($bg-gray-900, 0.85)};
+    --day-data-bg-color: #{$bg-gray-900};
     --input-disabled-color: #848484;
     --input-border-color: #{$bg-gray-600};
     --handle-color: #{$bg-gray-400};

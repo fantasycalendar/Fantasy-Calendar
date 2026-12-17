@@ -58,6 +58,13 @@ export default () => ({
         const store = this.$store.calendar;
         let $dispatch = this.$dispatch;
 
+        // Filler days from neighbouring months aren't real dates here, so none
+        // of the date actions apply.
+        if (store.evaluated_static_data.epoch_data?.[day.epoch] === undefined) {
+            this.deactivate();
+            return;
+        }
+
         $activateEvent.detail.items = [
             {
                 name: 'Set as Current Date',
@@ -150,6 +157,20 @@ export default () => ({
                 },
                 visible: function() {
                     return store.static_data.settings.allow_view || store.perms.player_at_least('co-owner');
+                }
+            },
+            {
+                name: 'View advanced day info',
+                icon: 'fas fa-cogs',
+                callback: function() {
+                    $dispatch('day-data-open', {
+                        epoch_data: store.evaluated_static_data.epoch_data[day.epoch],
+                        x: $activateEvent.detail.click.clientX,
+                        y: $activateEvent.detail.click.clientY,
+                    });
+                },
+                visible: function() {
+                    return store.perms.player_at_least('co-owner');
                 }
             }
         ];

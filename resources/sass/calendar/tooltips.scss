@@ -27,14 +27,17 @@
 /* ------------------ Day data tooltip Layout ----------------- */
 
 #day_data_tooltip_box {
-    position: absolute;
-    background: var(--weather-tooltip-bg-color);
-    top:0;
-    width:auto;
+    position: fixed;
+    background: var(--day-data-bg-color);
+    // Fixed elements shrink to fit the space right of the click otherwise, so
+    // the panel would squash instead of moving left near the window edge.
+    width: max-content;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
     border-radius: 7px;
     padding:10px;
     font-size:9pt;
-    display:none;
     z-index: 299;
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
 }
