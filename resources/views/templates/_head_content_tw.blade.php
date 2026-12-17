@@ -41,11 +41,6 @@
         <meta name='api-token' content="{{ auth()->user()->api_token }}">
     @endauth
 
-    @if(getenv('APP_ENV') == "production")
-        <script src="//d2wy8f7a9ursnm.cloudfront.net/v6/bugsnag.min.js"></script>
-        <script>window.bugsnagClient = bugsnag('98440cbeef759631f3d987ab45b26a79')</script>
-    @endif
-
     @vite('resources/js/app-tw.js')
     @feature('stripe')
         <script src="https://js.stripe.com/v3/"></script>
