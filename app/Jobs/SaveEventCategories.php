@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Calendar;
 use App\Models\EventCategory;
+use App\Support\EventName;
 use Illuminate\Support\Arr;
 
 class SaveEventCategories
@@ -47,6 +48,12 @@ class SaveEventCategories
             ->sortBy('sort_by')
             ->mapWithKeys(function ($event, $sortBy) use ($calendar, $existingCategories) {
                 $event['sort_by'] = $sortBy;
+
+                // Names are plain text, stored like event names. Done here
+                // because the update path is a query-builder update.
+                if (array_key_exists('name', $event)) {
+                    $event['name'] = EventName::normalize($event['name']);
+                }
 
                 // This category has an ID, so we just need to update it
                 if (array_key_exists('id', $event) && $existingCategories->has($event['id'])) {

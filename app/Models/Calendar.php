@@ -15,6 +15,7 @@ use App\Services\CalendarService\Moon;
 use App\Services\CalendarService\Timespan;
 use App\Services\CalendarService\Month;
 use App\Services\Discord\Models\DiscordWebhook;
+use App\Support\EventName;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -428,13 +429,13 @@ class Calendar extends Model
 
         // Sanitize user-controlled strings at this single read boundary (every
         // PHP consumer and the @js() frontend store hydration funnel through
-        // here). Names are stripped of tags (strip_tags, not the Purifier cast,
-        // so the frontend stays the single escaper and `&` is not double-encoded).
+        // here). Names follow the same rules as event names: complete tags
+        // removed and entities decoded, while plain-text "<" (e.g. "Level <5")
+        // survives, which strip_tags would truncate. Not the Purifier cast, so
+        // the frontend stays the single escaper and `&` is not double-encoded.
         // Format/template/syntax fields (eras[].format, cycles.format,
         // leap_days[].interval, colors, enums) are deliberately left untouched.
-        $stripName = static function ($value) {
-            return is_string($value) ? strip_tags($value) : $value;
-        };
+        $stripName = static fn ($value) => EventName::normalize($value);
 
         if (is_array($original['year_data']['global_week'] ?? null)) {
             $original['year_data']['global_week'] = array_map($stripName, $original['year_data']['global_week']);
@@ -454,6 +455,9 @@ class Calendar extends Model
             foreach ($original['year_data']['leap_days'] as &$leapDay) {
                 if (isset($leapDay['name'])) {
                     $leapDay['name'] = $stripName($leapDay['name']);
+                }
+                if (isset($leapDay['week_day'])) {
+                    $leapDay['week_day'] = $stripName($leapDay['week_day']);
                 }
             }
             unset($leapDay);

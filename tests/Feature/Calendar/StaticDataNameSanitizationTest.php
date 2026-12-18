@@ -10,10 +10,12 @@ use Tests\TestCase;
  * `calendars.static_data` JSON (month/weekday/leap-day/moon/era/season/location/
  * cycle names). Every known render site already escapes them, but the storage
  * layer leaves them raw. We strip tags at the model's `static_data` read
- * boundary (`getStaticDataAttribute`).
+ * boundary (`getStaticDataAttribute`), with the same rules as event names
+ * (`EventName::normalize`): complete tags removed, entities decoded, plain-text
+ * uses of "<" kept.
  *
- * `strip_tags` (not the Purifier cast) is deliberate: the frontend escapes names
- * exactly once, so backend entity-encoding would produce `&amp;` artifacts.
+ * Not the Purifier cast: the frontend escapes names exactly once, so backend
+ * entity-encoding would produce `&amp;` artifacts.
  *
  * Format/template/syntax fields (eras[].format, cycles.format,
  * leap_days[].interval, colors, enums) must be left byte-for-byte intact.
@@ -42,7 +44,7 @@ class StaticDataNameSanitizationTest extends TestCase
                     ['name' => $evil, 'type' => 'month', 'week' => [$evil]],
                 ],
                 'leap_days' => [
-                    ['name' => $evil, 'interval' => '400,!100,4'],
+                    ['name' => $evil, 'interval' => '400,!100,4', 'week_day' => $evil],
                 ],
             ],
             'moons' => [
@@ -71,6 +73,7 @@ class StaticDataNameSanitizationTest extends TestCase
             $sd['year_data']['timespans'][0]['name'],
             $sd['year_data']['timespans'][0]['week'][0],
             $sd['year_data']['leap_days'][0]['name'],
+            $sd['year_data']['leap_days'][0]['week_day'],
             $sd['moons'][0]['name'],
             $sd['eras'][0]['name'],
             $sd['seasons']['data'][0]['name'],
@@ -103,5 +106,29 @@ class StaticDataNameSanitizationTest extends TestCase
         $sd = $this->calendarWithStaticData($staticData)->static_data;
 
         $this->assertSame('June & July', $sd['year_data']['timespans'][0]['name']);
+    }
+
+    public function test_plain_text_less_than_signs_survive()
+    {
+        $staticData = $this->payload();
+        $staticData['year_data']['timespans'][0]['name'] = 'Level <5';
+        $staticData['moons'][0]['name'] = '<3 Moon';
+
+        $sd = $this->calendarWithStaticData($staticData)->static_data;
+
+        $this->assertSame('Level <5', $sd['year_data']['timespans'][0]['name']);
+        $this->assertSame('<3 Moon', $sd['moons'][0]['name']);
+    }
+
+    public function test_entity_encoded_names_are_decoded()
+    {
+        $staticData = $this->payload();
+        $staticData['year_data']['timespans'][0]['name'] = 'Quen&#039;pillar';
+        $staticData['seasons']['data'][0]['name'] = 'Rock &amp; Roll';
+
+        $sd = $this->calendarWithStaticData($staticData)->static_data;
+
+        $this->assertSame("Quen'pillar", $sd['year_data']['timespans'][0]['name']);
+        $this->assertSame('Rock & Roll', $sd['seasons']['data'][0]['name']);
     }
 }
