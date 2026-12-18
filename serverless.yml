@@ -117,6 +117,7 @@ package:
     - public/js/**
     - public/css/**
     - public/build/assets/**
+    - public/hot
     - public/resources/**
     - public/vendor/sharp/fonts/*
     - public/vendor/sharp/vendor.js

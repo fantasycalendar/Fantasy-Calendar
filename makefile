@@ -23,6 +23,7 @@ real_deploy_dev:
 	composer install --prefer-dist --optimize-autoloader --no-dev --ignore-platform-reqs
 	rm -rf ./node_modules
 	npm install --legacy-peer-deps
+	rm -f public/hot
 	npm run build
 	aws s3 sync ./public s3://fantasy-calendar-dev/
 	date | cat > ./setup/lambda/dev/version.txt
@@ -39,6 +40,7 @@ real_deploy_prd:
 	composer install --prefer-dist --optimize-autoloader --no-dev --ignore-platform-reqs
 	rm -rf ./node_modules
 	npm install
+	rm -f public/hot
 	npm run build
 	aws s3 sync ./public s3://fantasy-calendar-prod/
 	date | cat > ./setup/lambda/dev/version.txt
@@ -54,6 +56,7 @@ quick_deploy_dev:
 	composer install --prefer-dist --optimize-autoloader --no-dev --ignore-platform-reqs
 	rm -rf ./node_modules
 	npm install
+	rm -f public/hot
 	npm run build
 	chmod -R 775 ./
 	aws s3 sync ./public s3://fantasy-calendar-dev/
@@ -66,6 +69,7 @@ quick_deploy_dev:
 
 quick_deploy_prod:
 	composer install --prefer-dist --optimize-autoloader --no-dev
+	rm -f public/hot
 	npm run build
 	chmod -R 775 ./
 	aws s3 sync ./public s3://fantasy-calendar-prod/
