@@ -66,6 +66,13 @@ class SyncCalendarChild implements ShouldQueue
             $minute = $minutesIntoDay % $childMinutesPerHour;
         }
 
+        if ($this->child->dynamic('epoch') !== null && $this->targetEpoch === (int) $this->child->dynamic('epoch')) {
+            $this->child->dynamic(['hour' => $hour, 'minute' => $minute]);
+            $this->child->save();
+
+            return;
+        }
+
         $epoch = EpochCalculator::forCalendar($this->child)->calculate($this->targetEpoch);
 
         $this->child->setDate($epoch->year, $epoch->monthId, $epoch->day, $hour, $minute)->save();

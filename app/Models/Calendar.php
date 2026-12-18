@@ -229,6 +229,8 @@ class Calendar extends Model
     public Collection $leap_days_cached;
     public Collection $timespans_cached;
     public array $months_cached = [];
+    private ?string $static_data_source = null;
+    private ?array $static_data_cached = null;
 
     /**
      * Hook on the model for when "booted"
@@ -394,18 +396,23 @@ class Calendar extends Model
 
     public function getStaticDataAttribute(): array
     {
-        $original = json_decode($this->attributes['static_data'], true);
+        if ($this->static_data_cached === null || $this->static_data_source !== $this->attributes['static_data']) {
+            $original = json_decode($this->attributes['static_data'], true);
 
-        array_walk_recursive(
-            $original,
-            function (&$value) {
-                if (is_string($value)) {
-                    $value = trim($value) ?? '';
+            array_walk_recursive(
+                $original,
+                function (&$value) {
+                    if (is_string($value)) {
+                        $value = trim($value) ?? '';
+                    }
                 }
-            }
-        );
+            );
 
-        return $original;
+            $this->static_data_source = $this->attributes['static_data'];
+            $this->static_data_cached = $original;
+        }
+
+        return $this->static_data_cached;
     }
 
     /**
