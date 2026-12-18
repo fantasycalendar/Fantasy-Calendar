@@ -13,16 +13,16 @@ export default (calendar_structure) => ({
     current_step: 1,
     steps: 3,
 
+    // Re-checked from the first step on every change, so undoing a step (even
+    // after finishing) disables creating the calendar again.
     evaluate_current_step: function () {
-
-        if(this.current_step > this.steps){
-            return;
-        }
 
         const store = this.$store.calendar;
 
+        this.current_step = 1;
+
         if (this.current_step >= 1) {
-            if (store.calendar_name === "") {
+            if ((store.calendar_name ?? "").trim() === "") {
                 this.current_step = 1;
                 this.$dispatch('calendar-step-changed', {
                     step: this.current_step,
