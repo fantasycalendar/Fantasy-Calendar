@@ -17,7 +17,7 @@
     @endif
 
     <title>
-        {!! ($title ?? $calendar->name ?? "Fantasy Calendar") . ' -' !!} Fantasy Calendar
+        {{ $title ?? $calendar->name ?? "Fantasy Calendar" }} - Fantasy Calendar
     </title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="{{ Vite::asset('resources/images/apple-touch-icon.png') }}">
