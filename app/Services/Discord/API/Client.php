@@ -40,7 +40,7 @@ class Client
         return $this->post(sprintf("%s/webhooks/%s/%s", $this->api_url, $webhookId, $webhookToken) . "?wait=true", [
             'content' => $message,
             'username' => config('app.name'),
-            'avatar_url' => 'https://app.fantasy-calendar.com/resources/apple-touch-icon.png'
+            'avatar_url' => asset('images/apple-touch-icon.png')
         ]);
     }
 

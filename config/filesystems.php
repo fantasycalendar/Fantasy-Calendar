@@ -41,8 +41,6 @@ return [
     |
     */
 
-    'assets' => env('ASSETS_DRIVER', env('AWS_LAMBDA_FUNCTION_NAME') ? 's3_public' : 'local_assets'),
-
     'disks' => [
 
         'local' => [

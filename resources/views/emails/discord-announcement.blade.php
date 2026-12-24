@@ -5,7 +5,7 @@ Dear {{ $user->username }},
 
 We are proud to announce our very own **Discord integration**! Access your calendars, set their dates, and show it off to your players — all from the comfort of your own Discord server.
 
-![Image showing adding days and displaying a calendar in Discord]({{ asset('resources/discord/discord_show_month.png') }})
+![Image showing adding days and displaying a calendar in Discord]({{ asset('images/email/discord_show_month.png') }})
 
 @if($user->isPremium())
 It's quick to set up, easy to use, and available **right now**!

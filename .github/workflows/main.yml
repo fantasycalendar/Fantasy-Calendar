@@ -75,7 +75,7 @@ jobs:
           webhook: ${{ secrets.DISCORD_FC_BETA_WEBHOOK }}
           description: 'Unit tests failed'
           username: "Github"
-          avatar_url: "https://beta.fantasy-calendar.com//resources/header_logo.png"
+          avatar_url: "https://beta.fantasy-calendar.com/images/header_logo.png"
           title: "Deploy failure"
           color: 0xdc2626
           nodetail: true
@@ -91,7 +91,7 @@ jobs:
       - name: Install NPM dependencies
         run: npm install --legacy-peer-deps
       - name: Build production assets
-        run: npm run production
+        run: npm run build
       - name: Copy assets into S3
         run: |
           aws s3 sync ./public s3://fantasy-calendar-prod/
@@ -103,7 +103,7 @@ jobs:
           webhook: ${{ secrets.DISCORD_FC_BETA_WEBHOOK }}
           description: "A new version of Fantasy Calendar has been deployed"
           username: "Github"
-          avatar_url: "https://beta.fantasy-calendar.com//resources/header_logo.png"
+          avatar_url: "https://beta.fantasy-calendar.com/images/header_logo.png"
           title: "Deploy success"
           nodetail: true
       - name: Discord release notification

@@ -46,7 +46,7 @@ class PreventRequestsDuringMaintenance extends Middleware
             }
 
             if($request->is('calendars/*.png') || $request->is('calendars/*.jpg')) {
-                return response()->file(base_path('resources/images/discord/maintenance-warning.png'), ['Content-Type' => 'image/png']);
+                return response()->file(public_path('images/discord/maintenance-warning.png'), ['Content-Type' => 'image/png']);
             }
 
             if($request->is('discord/hooks')) {

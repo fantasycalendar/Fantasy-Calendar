@@ -13,8 +13,8 @@ use App\Models\Calendar;
 
 use App\Jobs\SaveEventCategories;
 use App\Jobs\SaveCalendarEvents;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CalendarController extends Controller
@@ -81,6 +81,8 @@ class CalendarController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['name' => 'required|string']);
+
         $hash = md5(request('calendar_name') . request('dynamic_data') . request('static_data') . (auth()->user()->id) . date("D M d, Y G:i") . Str::random(10));
 
         $static_data = json_decode(request('static_data'), true);
@@ -143,7 +145,7 @@ class CalendarController extends Controller
     {
         if (Gate::denies('view-image', $calendar)) {
             return response()->stream(function () use ($ext, $calendar) {
-                echo Storage::disk(config('filesystems.assets'))->get('resources/discord/premium-warning.png');
+                echo file_get_contents(public_path('images/discord/premium-warning.png'));
             }, 200, [
                 'Content-Disposition' => 'inline; filename="' . Str::slug(Str::ascii($calendar->name)) . '_' . Str::slug(Str::ascii($calendar->current_date)) . '.' . $ext . '"',
                 'Content-Type' => 'image/' . $ext,
@@ -225,6 +227,7 @@ class CalendarController extends Controller
             return response()->json(['message' => "You can't advance this calendar's date."], 403);
         }
 
+        $request->validate(['name' => 'sometimes|required|string']);
 
         $update_data = $request->only(['name', 'dynamic_data', 'static_data', 'parent_hash', 'parent_link_date', 'parent_offset', 'event_categories', 'events', 'advancement']);
         $categoryids = [];
@@ -264,10 +267,8 @@ class CalendarController extends Controller
             }
         }
 
-        if (array_key_exists('event_categories', $update_data)) {
-            $categoryids = SaveEventCategories::dispatchSync(json_decode($update_data['event_categories'], true), $calendar->id);
-        }
-
+        // Validation (no writes) happens above this point, so that every early
+        // return leaves the calendar untouched.
         if (array_key_exists('advancement', $update_data)) {
             $update_data = array_merge($update_data, json_decode($update_data['advancement'], true));
 
@@ -283,26 +284,43 @@ class CalendarController extends Controller
             unset($update_data['advancement']);
         }
 
-        if (array_key_exists('events', $update_data)) {
-            SaveCalendarEvents::dispatchSync(json_decode($update_data['events'], true), $categoryids, $calendar->id);
-        }
+        // Categories, events and the calendar row are saved as one unit: a
+        // failure partway through must not leave the calendar half-saved.
+        DB::beginTransaction();
 
-        $calendar_was_updated = $calendar->update($update_data);
+        try {
+            if (array_key_exists('event_categories', $update_data)) {
+                $categoryids = SaveEventCategories::dispatchSync(json_decode($update_data['event_categories'], true), $calendar->id);
+            }
 
-        if ($calendar_was_updated == 0) {
-            return response()->json(['message' => 'Unable to update calendar. Please try again later.'], 403);
+            if (array_key_exists('events', $update_data)) {
+                SaveCalendarEvents::dispatchSync(json_decode($update_data['events'], true), $categoryids, $calendar->id);
+            }
+
+            if (!$calendar->update($update_data)) {
+                DB::rollBack();
+
+                return response()->json(['message' => 'Unable to update calendar. Please try again later.'], 403);
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            throw $e;
         }
 
         if (isset($parent_calendar) && $parent_hash_exists && $parent_link_date_exists && $parent_offset_exists) {
             DateChanged::dispatch($parent_calendar, $parent_calendar->dynamic('epoch'));
         }
 
-        $last_changed = [
+        // Flat, matching /api/v1/calendar/{hash}/last_changed so every
+        // frontend reader of these timestamps uses one shape.
+        return [
+            'success' => true,
             'last_dynamic_change' => $calendar->last_dynamic_change,
             'last_static_change' => $calendar->last_static_change,
         ];
-
-        return ['success' => true, 'data' => true, 'last_changed' => $last_changed];
     }
 
     /**

@@ -2,6 +2,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Calendar;
+use App\Support\DevDatabaseGuard;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -45,6 +46,8 @@ class DbCreate extends Command
 
 
         $schemaName = $this->argument('name') ?: config("database.connections.".config('database.default').".database");
+
+        DevDatabaseGuard::assertNotDevDatabase(config('database.default'), $schemaName);
 
         config(["database.connections.".config('database.default').".database" => null]);
 
